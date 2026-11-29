@@ -31,12 +31,6 @@ from monitoring.uss_qualifier.resources.interuss.mock_uss.client import (
     MockUSSClient,
     MockUSSResource,
 )
-from monitoring.uss_qualifier.resources.interuss.shared_asset_coordination import (
-    AssetClaim,
-    Exclusive,
-    SharedAssetIdentifier,
-    SharedAssetType,
-)
 from monitoring.uss_qualifier.scenarios.astm.utm.data_exchange_validation.test_steps.expected_interactions_test_steps import (
     expect_mock_uss_receives_op_intent_notification,
     expect_no_interuss_post_interactions,
@@ -56,6 +50,9 @@ from monitoring.uss_qualifier.scenarios.flight_planning.test_steps import (
     plan_flight,
     submit_flight,
 )
+from monitoring.uss_qualifier.scenarios.interuss.mock_uss.asset_claims import (
+    EXCLUSIVE_MOCK_USS_NOTIFICATIONS,
+)
 from monitoring.uss_qualifier.scenarios.interuss.mock_uss.test_steps import get_clock
 from monitoring.uss_qualifier.scenarios.scenario import (
     ScenarioCannotContinueError,
@@ -65,12 +62,7 @@ from monitoring.uss_qualifier.scenarios.scenario import (
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
-@requires_asset_claims(
-    AssetClaim(
-        SharedAssetIdentifier(asset_type=SharedAssetType.MockUSSNotifications),
-        Exclusive(),
-    )
-)
+@requires_asset_claims(EXCLUSIVE_MOCK_USS_NOTIFICATIONS)
 class GetOpResponseDataValidationByUSS(TestScenario):
     flight_1: FlightInfoTemplate
     flight_2: FlightInfoTemplate

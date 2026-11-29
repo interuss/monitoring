@@ -32,6 +32,9 @@ from monitoring.uss_qualifier.resources.netrid import (
 )
 from monitoring.uss_qualifier.resources.netrid.observers import RIDSystemObserver
 from monitoring.uss_qualifier.scenarios.astm.netrid.dss_wrapper import DSSWrapper
+from monitoring.uss_qualifier.scenarios.interuss.mock_uss.asset_claims import (
+    EXCLUSIVE_MOCK_USS_NOTIFICATIONS,
+)
 from monitoring.uss_qualifier.scenarios.interuss.mock_uss.test_steps import (
     direction_filter,
     get_mock_uss_interactions,
@@ -39,6 +42,7 @@ from monitoring.uss_qualifier.scenarios.interuss.mock_uss.test_steps import (
 from monitoring.uss_qualifier.scenarios.scenario import (
     DISTANCE_ERROR_TOLERANCE_FRACTION,
     GenericTestScenario,
+    requires_asset_claims,
 )
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
@@ -56,6 +60,7 @@ therefore spread over time rather than aligned with the display requests that mo
 those periods to elapse before concluding that it did not query the SP at all."""
 
 
+@requires_asset_claims(EXCLUSIVE_MOCK_USS_NOTIFICATIONS)
 class DisplayProviderBehavior(GenericTestScenario):
     """
     A scenario that attempts to cause a Display Provider to misbehave.

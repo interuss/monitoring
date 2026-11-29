@@ -35,13 +35,18 @@ from monitoring.uss_qualifier.scenarios.flight_planning.test_steps import (
     modify_planned_flight,
     plan_flight,
 )
+from monitoring.uss_qualifier.scenarios.interuss.mock_uss.asset_claims import (
+    EXCLUSIVE_MOCK_USS_NOTIFICATIONS,
+)
 from monitoring.uss_qualifier.scenarios.interuss.mock_uss.test_steps import get_clock
 from monitoring.uss_qualifier.scenarios.scenario import (
     TestScenario,
+    requires_asset_claims,
 )
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
+@requires_asset_claims(EXCLUSIVE_MOCK_USS_NOTIFICATIONS)
 class ReceiveNotificationsForAwareness(TestScenario):
     flight_1_planned: FlightInfoTemplate
     flight_2_planned: FlightInfoTemplate
