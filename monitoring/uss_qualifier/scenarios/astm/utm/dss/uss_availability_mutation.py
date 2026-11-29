@@ -9,11 +9,8 @@ from monitoring.uss_qualifier.resources.astm.f3548.v21.dss import (
     DSSInstanceResource,
 )
 from monitoring.uss_qualifier.resources.communications import ClientIdentityResource
-from monitoring.uss_qualifier.resources.interuss.shared_asset_coordination import (
-    AssetClaim,
-    Exclusive,
-    SharedAssetIdentifier,
-    SharedAssetType,
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    EXCLUSIVE_DSS_AVAILABILITY,
 )
 from monitoring.uss_qualifier.scenarios.astm.utm.dss.test_step_fragments import (
     get_uss_availability,
@@ -26,12 +23,7 @@ from monitoring.uss_qualifier.scenarios.scenario import (
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
-@requires_asset_claims(
-    AssetClaim(
-        SharedAssetIdentifier(asset_type=SharedAssetType.DSSAvailability),
-        Exclusive(),
-    )
-)
+@requires_asset_claims(EXCLUSIVE_DSS_AVAILABILITY)
 class UssAvailabilityMutation(TestScenario):
     """
     A scenario that verifies that USS availability status cannot be updated with the incorrect version.

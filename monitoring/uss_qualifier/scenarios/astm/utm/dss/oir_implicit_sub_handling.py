@@ -19,6 +19,9 @@ from monitoring.uss_qualifier.resources import PlanningAreaResource
 from monitoring.uss_qualifier.resources.astm.f3548.v21.dss import DSSInstanceResource
 from monitoring.uss_qualifier.resources.communications import ClientIdentityResource
 from monitoring.uss_qualifier.resources.interuss.id_generator import IDGeneratorResource
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    DSS_AVAILABILITY_FOR_PLANNING,
+)
 from monitoring.uss_qualifier.scenarios.astm.utm.dss import test_step_fragments
 from monitoring.uss_qualifier.scenarios.astm.utm.dss.fragments.oir import (
     check_oir_has_correct_subscription,
@@ -33,7 +36,10 @@ from monitoring.uss_qualifier.scenarios.astm.utm.dss.fragments.sub.crud import (
     sub_delete_query,
     sub_get_query,
 )
-from monitoring.uss_qualifier.scenarios.scenario import TestScenario
+from monitoring.uss_qualifier.scenarios.scenario import (
+    TestScenario,
+    requires_asset_claims,
+)
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 OIR_A_TYPE = register_resource_type(391, "OIR for implicit sub handling")
@@ -47,6 +53,7 @@ TIME_TOLERANCE_SEC = 1
 DUMMY_BASE_URL = make_fake_url()
 
 
+@requires_asset_claims(DSS_AVAILABILITY_FOR_PLANNING)
 class OIRImplicitSubHandling(TestScenario):
     """
     A scenario that tests that a DSS properly handles the creation and mutation of implicit subscriptions

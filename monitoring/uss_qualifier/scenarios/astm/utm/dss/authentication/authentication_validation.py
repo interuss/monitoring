@@ -15,6 +15,9 @@ from monitoring.uss_qualifier.resources.astm.f3548.v21.dss import (
 from monitoring.uss_qualifier.resources.interuss.id_generator import IDGeneratorResource
 from monitoring.uss_qualifier.resources.planning_area import PlanningAreaResource
 from monitoring.uss_qualifier.resources.resource import MissingResourceError
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    EXCLUSIVE_DSS_AVAILABILITY,
+)
 from monitoring.uss_qualifier.scenarios.astm.utm.auth_validator import (
     GenericAuthValidator,
 )
@@ -31,10 +34,14 @@ from monitoring.uss_qualifier.scenarios.astm.utm.dss.authentication.oir_api_vali
 from monitoring.uss_qualifier.scenarios.astm.utm.dss.authentication.sub_api_validator import (
     SubscriptionAuthValidator,
 )
-from monitoring.uss_qualifier.scenarios.scenario import TestScenario
+from monitoring.uss_qualifier.scenarios.scenario import (
+    TestScenario,
+    requires_asset_claims,
+)
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
+@requires_asset_claims(EXCLUSIVE_DSS_AVAILABILITY)
 class AuthenticationValidation(TestScenario):
     """
     A scenario that verifies that the DSS properly authenticates requests to all its endpoints,

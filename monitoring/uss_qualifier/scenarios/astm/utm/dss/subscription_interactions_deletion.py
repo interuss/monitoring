@@ -18,6 +18,9 @@ from monitoring.uss_qualifier.resources.astm.f3548.v21.dss import (
 )
 from monitoring.uss_qualifier.resources.communications import ClientIdentityResource
 from monitoring.uss_qualifier.resources.interuss.id_generator import IDGeneratorResource
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    DSS_AVAILABILITY_FOR_PLANNING,
+)
 from monitoring.uss_qualifier.scenarios.astm.utm.dss import test_step_fragments
 from monitoring.uss_qualifier.scenarios.astm.utm.dss.fragments.sub.crud import (
     sub_create_query,
@@ -27,10 +30,14 @@ from monitoring.uss_qualifier.scenarios.astm.utm.dss.subscription_interactions i
     PER_DSS_SUB_TYPE,
     to_sub_ids,
 )
-from monitoring.uss_qualifier.scenarios.scenario import TestScenario
+from monitoring.uss_qualifier.scenarios.scenario import (
+    TestScenario,
+    requires_asset_claims,
+)
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
+@requires_asset_claims(DSS_AVAILABILITY_FOR_PLANNING)
 class SubscriptionInteractionsDeletion(TestScenario):
     _oir_ids: list[EntityID]
     _sub_ids: list[SubscriptionID]

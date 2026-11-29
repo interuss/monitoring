@@ -21,6 +21,9 @@ from monitoring.uss_qualifier.resources.astm.f3548.v21.dss import (
 )
 from monitoring.uss_qualifier.resources.communications import ClientIdentityResource
 from monitoring.uss_qualifier.resources.interuss.id_generator import IDGeneratorResource
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    DSS_AVAILABILITY_FOR_PLANNING,
+)
 from monitoring.uss_qualifier.scenarios.astm.utm.dss import test_step_fragments
 from monitoring.uss_qualifier.scenarios.astm.utm.dss.fragments.oir import (
     crud as oir_fragments,
@@ -31,10 +34,14 @@ from monitoring.uss_qualifier.scenarios.astm.utm.dss.fragments.oir import (
 from monitoring.uss_qualifier.scenarios.astm.utm.dss.fragments.sub import (
     crud as sub_fragments,
 )
-from monitoring.uss_qualifier.scenarios.scenario import TestScenario
+from monitoring.uss_qualifier.scenarios.scenario import (
+    TestScenario,
+    requires_asset_claims,
+)
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
+@requires_asset_claims(DSS_AVAILABILITY_FOR_PLANNING)
 class OIRExplicitSubHandling(TestScenario):
     OIR_TYPE = register_resource_type(401, "Operational Intent Reference")
     SUB_TYPE = register_resource_type(402, "Subscription")
