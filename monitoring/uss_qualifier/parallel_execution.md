@@ -288,7 +288,7 @@ When designing test configurations involving parallelism, the following practice
 
 1. Ensure any test scenarios parallelized do not rely on unsynchronized shared state or assets.
     * For each resource provided to any test scenario to be run in parallel, check whether that resource uses a shared asset.
-    * If the scenario does use a shared asset, verify that the suite or action generator invoking all instances of that scenario deconflicts the resource, or else provides a means of coordinating access to the shared asset.
+    * If the scenario does use a shared asset, verify that the suite or action generator deconflicts the resource, or that the scenario declares a claim and the test run configures a global shared asset coordinator.
     * If a scenario has uncoordinated access to a non-deconflicted/shared asset, ensure multiple instances of that scenario do not run in parallel.
 2. Parallelize at the lowest level practical.
     * E.g., prefer [Figure 6](#figure-6) over [Figure 5](#figure-5).

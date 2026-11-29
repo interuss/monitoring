@@ -8,7 +8,6 @@ Defined in [parent suite](prod_probe.md) [`suites.astm.utm.prod_probe`](./prod_p
 - `second_utm_auth`: `resources.communications.AuthAdapterResource` (optional)
 - `all_dss_instances`: `resources.astm.f3548.v21.DSSInstancesResource` (optional)
 - `dss_datastore_cluster`: `resources.interuss.datastore.DatastoreDBClusterResource` (optional)
-- `shared_asset_coordinator`: `resources.interuss.shared_asset_coordination.SharedAssetCoordinatorResource` (optional)
 - `id_generator`: `resources.interuss.IDGeneratorResource`
 - `planning_area`: `resources.PlanningAreaResource`
 
@@ -279,11 +278,5 @@ Defined in [parent suite](prod_probe.md) [`suites.astm.utm.prod_probe`](./prod_p
     <td><a href="../../../requirements/astm/f3548/v21.md">DSS0300</a></td>
     <td>Implemented</td>
     <td><a href="../../../scenarios/astm/utm/dss/dss_interoperability.md">ASTM F3548-21 UTM DSS interoperability</a></td>
-  </tr>
-  <tr>
-    <td rowspan="1" style="vertical-align:top;"><a href="../../../requirements/interuss/automated_testing/coordination.md">interuss<br>.automated_testing<br>.coordination</a></td>
-    <td><a href="../../../requirements/interuss/automated_testing/coordination.md">AccessSharedAssets</a></td>
-    <td>Implemented</td>
-    <td><a href="../../../scenarios/astm/utm/dss/synchronization/uss_availability_synchronization.md">ASTM SCD DSS: USS Availability Synchronization</a></td>
   </tr>
 </table>

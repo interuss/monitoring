@@ -32,8 +32,8 @@ from monitoring.uss_qualifier.resources.interuss.mock_uss.client import (
     MockUSSResource,
 )
 from monitoring.uss_qualifier.resources.interuss.shared_asset_coordination import (
-    SharedAssetAcquisitionError,
-    SharedAssetCoordinatorResource,
+    AssetClaim,
+    Exclusive,
     SharedAssetIdentifier,
     SharedAssetType,
 )
@@ -60,10 +60,17 @@ from monitoring.uss_qualifier.scenarios.interuss.mock_uss.test_steps import get_
 from monitoring.uss_qualifier.scenarios.scenario import (
     ScenarioCannotContinueError,
     TestScenario,
+    requires_asset_claims,
 )
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
+@requires_asset_claims(
+    AssetClaim(
+        SharedAssetIdentifier(asset_type=SharedAssetType.MockUSSNotifications),
+        Exclusive(),
+    )
+)
 class GetOpResponseDataValidationByUSS(TestScenario):
     flight_1: FlightInfoTemplate
     flight_2: FlightInfoTemplate
@@ -74,7 +81,6 @@ class GetOpResponseDataValidationByUSS(TestScenario):
     mock_uss: MockUSSClient
     mock_uss_client: FlightPlannerClient
     dss: DSSInstance
-    _shared_asset_coordinator: SharedAssetCoordinatorResource | None
 
     def __init__(
         self,
@@ -82,11 +88,9 @@ class GetOpResponseDataValidationByUSS(TestScenario):
         mock_uss: MockUSSResource,
         dss: DSSInstanceResource,
         flight_intents: FlightIntentsResource | None = None,
-        shared_asset_coordinator: SharedAssetCoordinatorResource | None = None,
     ):
         super().__init__()
         self.flight_planning_state = FlightPlanningState()
-        self._shared_asset_coordinator = shared_asset_coordinator
         self.tested_uss_client = tested_uss.client
         self.mock_uss = mock_uss.mock_uss
         self.mock_uss_client = mock_uss.mock_uss.flight_planner
@@ -145,10 +149,6 @@ class GetOpResponseDataValidationByUSS(TestScenario):
             f"{self.tested_uss_client.participant_id}",
         )
 
-        self.begin_test_case("Setup")
-        self._acquire_mock_uss_notifications()
-        self.end_test_case()
-
         self.begin_test_case("Successfully plan flight near an existing flight")
         self._plan_successfully_test_case()
         self.end_test_case()
@@ -158,26 +158,6 @@ class GetOpResponseDataValidationByUSS(TestScenario):
         self.end_test_case()
 
         self.end_test_scenario()
-
-    def _acquire_mock_uss_notifications(self) -> None:
-        if self._shared_asset_coordinator is None:
-            return
-
-        self.begin_test_step("Acquire exclusive mock_uss notification access")
-        with self.check("mock_uss notification access acquired", []) as check:
-            try:
-                self._shared_asset_coordinator.acquire(
-                    SharedAssetIdentifier(
-                        asset_type=SharedAssetType.MockUSSNotifications
-                    ),
-                    self,
-                )
-            except SharedAssetAcquisitionError as e:
-                check.record_failed(
-                    summary="Unable to acquire exclusive mock_uss notification access",
-                    details=str(e),
-                )
-        self.end_test_step()
 
     def _plan_successfully_test_case(self):
         flight_2 = self.flight_2.resolve(self.time_context.evaluate_now())

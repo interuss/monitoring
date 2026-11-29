@@ -16,7 +16,6 @@ function(env) {
 
           // Mapping of <resource name in test suite> to <resource name in resource pool>
           resources: {
-            shared_asset_coordinator: 'shared_asset_coordinator',
             id_generator: 'id_generator',
             utm_client_identity: 'utm_client_identity',
             test_env_version_providers: 'test_env_version_providers',
