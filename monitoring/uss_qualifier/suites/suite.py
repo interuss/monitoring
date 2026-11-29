@@ -45,6 +45,9 @@ from monitoring.uss_qualifier.reports.report import (
     TestSuiteReport,
 )
 from monitoring.uss_qualifier.resources.definitions import ResourceID
+from monitoring.uss_qualifier.resources.interuss.shared_asset_coordination import (
+    SharedAssetCoordinatorResource,
+)
 from monitoring.uss_qualifier.resources.resource import (
     MissingResourceError,
     ResourceType,
@@ -161,13 +164,13 @@ class TestSuiteAction[T: ActionGenerator]:
         logger.info(f'Running "{scenario.documentation.name}" scenario...')
         scenario.on_failed_check = _print_failed_check
         scenario.time_context[TimeDuringTest.StartOfTestRun] = Time(context.start_time)
-        scenario.time_context[TimeDuringTest.StartOfScenario] = Time(
-            arrow.utcnow().datetime
-        )
-
         try:
             with ExitStack() as scenario_stack:
                 scenario.scenario_stack = scenario_stack
+                scenario.acquire_asset_claims(context)
+                scenario.time_context[TimeDuringTest.StartOfScenario] = Time(
+                    arrow.utcnow().datetime
+                )
                 # Full asyncio: await run/cleanup and aclose on the executing task's
                 # loop rather than entering this synchronous Runner bridge.
                 with scenario.async_runtime():
@@ -180,11 +183,12 @@ class TestSuiteAction[T: ActionGenerator]:
                         scenario.cleanup()
                     except ScenarioCannotContinueError, TestRunCannotContinueError:
                         scenario.ensure_cleanup_ended()
-                scenario.scenario_stack = None
         except KeyboardInterrupt:
             raise
         except Exception as e:
             scenario.record_execution_error(e, allow_after_completion=True)
+        finally:
+            scenario.scenario_stack = None
         report = scenario.get_report()
         if report.execution_error:
             lines = report.execution_error.stacktrace.split("\n")
@@ -442,10 +446,18 @@ class ActionStackFrame:
         return f"{self.parent.address()}.actions[{self.index}].{addr}"
 
 
+@dataclass(frozen=True)
+class GlobalResources:
+    """Resources shared by all actions in a test run."""
+
+    shared_asset_coordinator: SharedAssetCoordinatorResource | None = None
+
+
 class ExecutionContext:
     start_time: datetime
     config: ExecutionConfiguration | None
     acceptable_findings: list[FullyQualifiedCheck]
+    global_resources: GlobalResources
     top_frame: ActionStackFrame | None
     current_frame: ActionStackFrame | None
 
@@ -453,15 +465,19 @@ class ExecutionContext:
         self,
         config: ExecutionConfiguration | None,
         acceptable_findings: list[FullyQualifiedCheck],
+        global_resources: GlobalResources | None = None,
     ):
         self.config = config
         self.acceptable_findings = acceptable_findings
+        self.global_resources = (
+            global_resources if global_resources is not None else GlobalResources()
+        )
         self.top_frame = None
         self.current_frame = None
         self.start_time = arrow.utcnow().datetime
 
     def fork(self, action: TestSuiteAction, index: int) -> ExecutionContext:
-        """Share the report tree and run configuration, but keep a private frame cursor."""
+        """Share the report tree, run configuration, and global resources with a private frame cursor."""
         context = copy(self)
         context.begin_action(action, index)
         return context
@@ -498,10 +514,13 @@ class ExecutionContext:
             yield from self.test_scenario_reports(child)
 
     def stop_fast(
-        self, test_case_name: str, test_step_name: str, check_name: str
+        self, test_case_name: str | None, test_step_name: str, check_name: str
     ) -> bool:
         if self.config is not None and self.config.stop_fast:
-            if self.config.do_not_stop_fast_for_acceptable_findings:
+            if (
+                self.config.do_not_stop_fast_for_acceptable_findings
+                and test_case_name is not None
+            ):
                 # See if there is an exception for the particular check being considered
                 if self.current_frame and self.current_frame.action.test_scenario:
                     current_check = FullyQualifiedCheck(

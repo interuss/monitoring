@@ -27,12 +27,19 @@ from monitoring.uss_qualifier.reports.report import TestRunReport
 from monitoring.uss_qualifier.reports.validation.report_validation import (
     validate_report,
 )
+from monitoring.uss_qualifier.resources.interuss.shared_asset_coordination import (
+    SharedAssetCoordinatorResource,
+)
 from monitoring.uss_qualifier.resources.resource import create_resources
 from monitoring.uss_qualifier.signatures import (
     compute_baseline_signature,
     compute_signature,
 )
-from monitoring.uss_qualifier.suites.suite import ExecutionContext, TestSuiteAction
+from monitoring.uss_qualifier.suites.suite import (
+    ExecutionContext,
+    GlobalResources,
+    TestSuiteAction,
+)
 from monitoring.uss_qualifier.validation import validate_config
 
 
@@ -135,12 +142,23 @@ def execute_test_run(
         stop_when_not_created,
     )
 
+    coordinator = None
+    coordinator_id = config.resources.shared_asset_coordinator
+    if coordinator_id is not None:
+        coordinator = resources.get(coordinator_id)
+        if not isinstance(coordinator, SharedAssetCoordinatorResource):
+            raise ValueError(
+                f"Global shared asset coordinator {coordinator_id!r} must identify an instantiated SharedAssetCoordinatorResource"
+            )
+
     logger.info("Instantiating top-level test suite action")
     if whole_config.v1.artifacts:
         acceptable_findings = list(whole_config.v1.artifacts.acceptable_findings)
     else:
         acceptable_findings = []
-    context = ExecutionContext(config.execution, acceptable_findings)
+    context = ExecutionContext(
+        config.execution, acceptable_findings, GlobalResources(coordinator)
+    )
     action = TestSuiteAction(config.action, resources)
     logger.info("Running top-level test suite action")
     context.begin_action(action)

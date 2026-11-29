@@ -7,7 +7,7 @@ from collections.abc import Callable, Coroutine, Iterable, Iterator
 from contextlib import ExitStack, contextmanager
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 import arrow
 from implicitdict import StringBasedDateTime, StringBasedTimeDelta
@@ -34,6 +34,9 @@ from monitoring.uss_qualifier.reports.report import (
     TestStepReport,
 )
 from monitoring.uss_qualifier.resources.definitions import ResourceID
+from monitoring.uss_qualifier.resources.interuss.shared_asset_coordination import (
+    AssetClaim,
+)
 from monitoring.uss_qualifier.resources.resource import (
     MissingResourceError,
     ResourceType,
@@ -49,6 +52,9 @@ from monitoring.uss_qualifier.scenarios.documentation.definitions import (
     TestStepDocumentation,
 )
 from monitoring.uss_qualifier.scenarios.documentation.parsing import get_documentation
+
+if TYPE_CHECKING:
+    from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 SQUELCH_WARN_ON_QUERY_TYPE = [
     # Posting an ISA is done for notifications: we can't always know the participant ID
@@ -274,6 +280,9 @@ class GenericTestScenario(ABC):
     on_failed_check: Callable[[FailedCheck], None] | None = None
     time_context: TestTimeContext
 
+    asset_claims: ClassVar[tuple[AssetClaim, ...]] = ()
+    """Claims acquired for the scenario when a global coordinator is configured."""
+
     scenario_stack: ExitStack | None = None
     """ExitStack opened at the start of scenario execution and closed upon completion."""
 
@@ -297,7 +306,7 @@ class GenericTestScenario(ABC):
     """When this variable is set to True, it allows undocumented checks to be executed by the scenario. This is primarly intended to simplify internal unit testing."""
 
     context = None
-    """Execution context; set at begin_test_scenario."""
+    """Execution context, available during asset acquisition and scenario execution."""
 
     _async_runner: asyncio.Runner | None = None
 
@@ -345,6 +354,19 @@ class GenericTestScenario(ABC):
         scenario.resource_origins = resource_origins
         scenario.resource_participants = resource_participants
         return scenario
+
+    def acquire_asset_claims(self, context: ExecutionContext) -> None:
+        """Acquire declared claims and let the coordinator register their release."""
+        coordinator = context.global_resources.shared_asset_coordinator
+        if coordinator is None or not self.asset_claims:
+            return
+
+        self._expect_phase(ScenarioPhase.NotStarted)
+        self.context = context
+        if self._scenario_report is None:
+            self._make_scenario_report()
+        for claim in self.asset_claims:
+            coordinator.acquire_claim(claim, self)
 
     @abstractmethod
     def run(self, context):
@@ -473,7 +495,8 @@ class GenericTestScenario(ABC):
         """
         self.context = context
         self._expect_phase(ScenarioPhase.NotStarted)
-        self._make_scenario_report()
+        if self._scenario_report is None:
+            self._make_scenario_report()
         self._phase = ScenarioPhase.ReadyForTestCase
 
     def begin_test_case(self, name: str) -> None:
@@ -616,7 +639,7 @@ class GenericTestScenario(ABC):
             step_report=self._step_report,
             stop_fast=self.context.stop_fast(
                 self._current_case.name if self._current_case else None,
-                self._current_step.name if self._current_step else None,
+                self._current_step.name,
                 name,
             ),
             on_failed_check=self.on_failed_check,
@@ -765,6 +788,26 @@ class GenericTestScenario(ABC):
                 f"Scenario {type(self).__name__} attempted to sleep when not executing the test scenario (phase={self._phase})"
             )
         pytime.sleep(duration)
+
+
+def requires_asset_claims(*claims: AssetClaim):
+    """Declare the claims held through scenario execution and cleanup."""
+
+    def decorate[ScenarioType: GenericTestScenario](
+        scenario_type: type[ScenarioType],
+    ) -> type[ScenarioType]:
+        all_claims = (*scenario_type.asset_claims, *claims)
+        if len({claim.asset_id for claim in all_claims}) != len(all_claims):
+            raise ValueError(
+                f"{scenario_type.__name__} declares multiple claims on the same asset"
+            )
+        # A common acquisition order prevents deadlocks between decorated scenarios.
+        scenario_type.asset_claims = tuple(
+            sorted(all_claims, key=lambda claim: claim.asset_id)
+        )
+        return scenario_type
+
+    return decorate
 
 
 class TestScenario(GenericTestScenario):
