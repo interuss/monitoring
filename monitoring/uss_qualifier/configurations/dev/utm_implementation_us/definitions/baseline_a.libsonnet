@@ -64,6 +64,7 @@ function(env) {
       //   1) directly in the test suite or
       //   2) to create another resource in the pool
       resources: {
+        shared_asset_coordinator: 'shared_asset_coordinator',
         resource_declarations: env.resource_declarations + {
           shared_asset_coordinator: {
             resource_type: 'resources.interuss.shared_asset_coordination.TestRunSharedAssetCoordinatorResource',
