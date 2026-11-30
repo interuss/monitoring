@@ -363,10 +363,7 @@ class GenericTestScenario(ABC):
 
         self._expect_phase(ScenarioPhase.NotStarted)
         self.context = context
-        if self._scenario_report is None:
-            self._make_scenario_report()
-        for claim in self.asset_claims:
-            coordinator.acquire_claim(claim, self)
+        coordinator.acquire_claims(self.asset_claims, self)
 
     @abstractmethod
     def run(self, context):
@@ -801,10 +798,7 @@ def requires_asset_claims(*claims: AssetClaim):
             raise ValueError(
                 f"{scenario_type.__name__} declares multiple claims on the same asset"
             )
-        # A common acquisition order prevents deadlocks between decorated scenarios.
-        scenario_type.asset_claims = tuple(
-            sorted(all_claims, key=lambda claim: claim.asset_id)
-        )
+        scenario_type.asset_claims = tuple(all_claims)
         return scenario_type
 
     return decorate

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import time
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 from math import isfinite
@@ -10,6 +11,7 @@ from time import monotonic
 from typing import TYPE_CHECKING
 
 from implicitdict import ImplicitDict
+from loguru import logger
 
 from monitoring.uss_qualifier.resources.resource import Resource
 
@@ -161,6 +163,17 @@ class SharedAssetCoordinatorResource(Resource, ABC):
         """
         return self.acquire(claim.asset_id, scenario)
 
+    def acquire_claims(
+        self, claims: Iterable[AssetClaim], scenario: GenericTestScenario
+    ) -> tuple[SharedAssetLease, ...]:
+        """Acquire all claims in asset ID order before returning their leases.
+
+        Release is registered on the scenario's ExitStack as each lease is acquired.
+        The stack also releases any earlier leases if a later acquisition fails.
+        """
+        ordered_claims = sorted(claims, key=lambda claim: claim.asset_id)
+        return tuple(self.acquire_claim(claim, scenario) for claim in ordered_claims)
+
 
 class TestRunSharedAssetCoordinatorSpecification(ImplicitDict):
     retry_interval_seconds: float
@@ -248,10 +261,11 @@ class TestRunSharedAssetCoordinatorResource(
                     f"Unable to acquire shared resource {asset_id} from {current_owner.current_state_name()} after maximum wait time of {self._max_wait_time_seconds:g} seconds (requested by {scenario.current_state_name()})"
                 )
 
-            scenario.sleep(
-                min(self._retry_interval_seconds, remaining),
-                f"Required shared resource {asset_id} is being used by {current_owner.current_state_name()}; waiting for its release (requested by {scenario.current_state_name()})",
+            logger.debug(
+                f"Required shared resource {asset_id} is being used by {current_owner.current_state_name()}; waiting for its release (requested by {scenario.current_state_name()})"
             )
+            # Do not use scenario.sleep because claims are acquired before the scenario starts
+            time.sleep(min(self._retry_interval_seconds, remaining))
             current_owner = self._try_acquire(lease)
 
         try:
