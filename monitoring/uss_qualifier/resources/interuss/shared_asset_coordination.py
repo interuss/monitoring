@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import time
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 from math import isfinite
@@ -10,6 +11,7 @@ from time import monotonic
 from typing import TYPE_CHECKING
 
 from implicitdict import ImplicitDict
+from loguru import logger
 
 from monitoring.uss_qualifier.resources.resource import Resource
 
@@ -19,10 +21,18 @@ if TYPE_CHECKING:
 
 class SharedAssetType(StrEnum):
     DSSAvailability = "astm.f3548.v21.dss.uss_availability"
-    """Exclusive control of USS availability states in the DSS pool."""
+    """Use of USS availability states in the DSS pool."""
 
     MockUSSNotifications = "interuss.monitoring.mock_uss.notifications"
     """Exclusive use of mock_uss notifications and observed interactions."""
+
+
+class SharedAssetState(StrEnum):
+    """State in which an asset may be used by multiple consumers at once."""
+
+
+class DSSAvailabilityState(SharedAssetState):
+    AvailableForPlanning = "available_for_planning"
 
 
 class SharedAssetIdentifier(str):
@@ -73,6 +83,35 @@ class SharedAssetIdentifier(str):
         return str_value
 
 
+@dataclass(frozen=True)
+class Exclusive:
+    """Use of an asset that cannot overlap any other use."""
+
+
+@dataclass(frozen=True)
+class Shared:
+    """Use compatible with other shared uses requiring the same state.
+
+    The state is a compatibility label, not a request to establish or verify
+    external state.
+    """
+
+    state: SharedAssetState
+
+
+@dataclass(frozen=True)
+class AssetClaim:
+    asset_id: SharedAssetIdentifier
+    usage: Exclusive | Shared = Exclusive()
+
+    def is_compatible_with(self, other: AssetClaim) -> bool:
+        return self.asset_id != other.asset_id or (
+            isinstance(self.usage, Shared)
+            and isinstance(other.usage, Shared)
+            and self.usage.state == other.usage.state
+        )
+
+
 class SharedAssetAcquisitionError(Exception):
     """Ownership of the desired asset could not be acquired."""
 
@@ -92,8 +131,8 @@ class SharedAssetLease(ABC):
 
 
 class SharedAssetCoordinatorResource(Resource, ABC):
-    """Resource that coordinates exclusive access to one or more shared assets, each potentially
-    used by multiple test scenarios or other clients.
+    """Resource that coordinates shared and exclusive claims on assets used by
+    multiple test scenarios or other clients.
 
     Implementations may coordinate locally, through a remote service, or by some other means.
     Ownership is non-reentrant.  Acquisition automatically registers release with the scenario's
@@ -107,13 +146,33 @@ class SharedAssetCoordinatorResource(Resource, ABC):
     def acquire(
         self, asset_id: SharedAssetIdentifier, scenario: GenericTestScenario
     ) -> SharedAssetLease:
-        """Acquire ownership of the asset and register its automatic release on the scenario's ExitStack.
+        """Acquire exclusive use of the asset and register its release on the scenario's ExitStack.
 
         To avoid deadlocks, acquire multiple assets in a consistent order across callers.
 
         Raises: SharedAssetAcquisitionError
         """
         raise NotImplementedError()
+
+    def acquire_claim(
+        self, claim: AssetClaim, scenario: GenericTestScenario
+    ) -> SharedAssetLease:
+        """Acquire a claim and register its release on the scenario's ExitStack.
+
+        The default implementation uses exclusive access for every claim.
+        """
+        return self.acquire(claim.asset_id, scenario)
+
+    def acquire_claims(
+        self, claims: Iterable[AssetClaim], scenario: GenericTestScenario
+    ) -> tuple[SharedAssetLease, ...]:
+        """Acquire all claims in asset ID order before returning their leases.
+
+        Release is registered on the scenario's ExitStack as each lease is acquired.
+        The stack also releases any earlier leases if a later acquisition fails.
+        """
+        ordered_claims = sorted(claims, key=lambda claim: claim.asset_id)
+        return tuple(self.acquire_claim(claim, scenario) for claim in ordered_claims)
 
 
 class TestRunSharedAssetCoordinatorSpecification(ImplicitDict):
@@ -124,10 +183,10 @@ class TestRunSharedAssetCoordinatorSpecification(ImplicitDict):
     """Maximum acquisition wait; zero permits only an immediate attempt."""
 
 
-@dataclass
+@dataclass(eq=False)
 class _TestRunSharedAssetLease(SharedAssetLease):
     owner: GenericTestScenario
-    asset_id: SharedAssetIdentifier
+    claim: AssetClaim
     release_action: Callable[[_TestRunSharedAssetLease], None]
 
     def release(self) -> None:
@@ -140,16 +199,15 @@ class TestRunSharedAssetCoordinatorResource(
 ):
     """Coordinate threads sharing this instance within one test run/process.
 
-    Provide a single, common instance as a dependency of all participating scenarios.
-    Separate coordinator instances or processes do not coordinate with each other.
-    Each asset identifier has an independent lock, allowing unrelated shared assets to be used
-    concurrently.
+    Provide a common instance to all participating scenarios. Separate coordinator
+    instances or processes coordinate independently. Claims on different asset
+    identifiers can be held concurrently.
     """
 
     _retry_interval_seconds: float
     _max_wait_time_seconds: float
     _state_lock: Lock
-    _leases: dict[SharedAssetIdentifier, _TestRunSharedAssetLease]
+    _leases: dict[SharedAssetIdentifier, list[_TestRunSharedAssetLease]]
 
     def __init__(
         self,
@@ -177,18 +235,25 @@ class TestRunSharedAssetCoordinatorResource(
         asset_id: SharedAssetIdentifier,
         scenario: GenericTestScenario,
     ) -> SharedAssetLease:
-        if not scenario.scenario_stack:
+        return self.acquire_claim(AssetClaim(asset_id), scenario)
+
+    def acquire_claim(
+        self, claim: AssetClaim, scenario: GenericTestScenario
+    ) -> SharedAssetLease:
+        asset_id = claim.asset_id
+        scenario_stack = scenario.scenario_stack
+        if scenario_stack is None:
             raise TypeError(
                 "Acquisition requires an ExitStack established for scenario"
             )
 
         lease = _TestRunSharedAssetLease(
             owner=scenario,
-            asset_id=asset_id,
+            claim=claim,
             release_action=self._release_if_current,
         )
         deadline = monotonic() + self._max_wait_time_seconds
-        current_owner = self._try_acquire(asset_id, lease)
+        current_owner = self._try_acquire(lease)
         while current_owner:
             remaining = deadline - monotonic()
             if remaining <= 0:
@@ -196,14 +261,15 @@ class TestRunSharedAssetCoordinatorResource(
                     f"Unable to acquire shared resource {asset_id} from {current_owner.current_state_name()} after maximum wait time of {self._max_wait_time_seconds:g} seconds (requested by {scenario.current_state_name()})"
                 )
 
-            scenario.sleep(
-                min(self._retry_interval_seconds, remaining),
-                f"Required shared resource {asset_id} is being used by {current_owner.current_state_name()}; waiting for its release (requested by {scenario.current_state_name()})",
+            logger.debug(
+                f"Required shared resource {asset_id} is being used by {current_owner.current_state_name()}; waiting for its release (requested by {scenario.current_state_name()})"
             )
-            current_owner = self._try_acquire(asset_id, lease)
+            # Do not use scenario.sleep because claims are acquired before the scenario starts
+            time.sleep(min(self._retry_interval_seconds, remaining))
+            current_owner = self._try_acquire(lease)
 
         try:
-            scenario.scenario_stack.callback(lease.release)
+            scenario_stack.callback(lease.release)
         except BaseException:
             lease.release()
             raise
@@ -211,16 +277,23 @@ class TestRunSharedAssetCoordinatorResource(
         return lease
 
     def _try_acquire(
-        self, asset_id: SharedAssetIdentifier, lease: _TestRunSharedAssetLease
+        self, lease: _TestRunSharedAssetLease
     ) -> GenericTestScenario | None:
-        """Attempt to acquire ownership of the specified asset_id returning None if successful or the current owner if unsuccessful."""
+        """Return a blocking owner, or register the lease and return None."""
+        asset_id = lease.claim.asset_id
         with self._state_lock:
-            if asset_id in self._leases:
-                return self._leases[asset_id].owner
-            self._leases[asset_id] = lease
+            for current in self._leases.get(asset_id, []):
+                if current.owner is lease.owner or not lease.claim.is_compatible_with(
+                    current.claim
+                ):
+                    return current.owner
+            self._leases.setdefault(asset_id, []).append(lease)
             return None
 
     def _release_if_current(self, lease: _TestRunSharedAssetLease) -> None:
         with self._state_lock:
-            if self._leases.get(lease.asset_id) is lease:
-                del self._leases[lease.asset_id]
+            leases = self._leases.get(lease.claim.asset_id)
+            if leases and lease in leases:
+                leases.remove(lease)
+                if not leases:
+                    del self._leases[lease.claim.asset_id]

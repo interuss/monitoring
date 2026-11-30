@@ -32,6 +32,9 @@ from monitoring.uss_qualifier.scenarios.astm.netrid.injection import (
     InjectedFlight,
     InjectedTest,
 )
+from monitoring.uss_qualifier.scenarios.interuss.mock_uss.asset_claims import (
+    EXCLUSIVE_MOCK_USS_NOTIFICATIONS,
+)
 from monitoring.uss_qualifier.scenarios.interuss.mock_uss.test_steps import (
     direction_filter,
     get_mock_uss_interactions,
@@ -40,12 +43,14 @@ from monitoring.uss_qualifier.scenarios.interuss.mock_uss.test_steps import (
 from monitoring.uss_qualifier.scenarios.scenario import (
     GenericTestScenario,
     ScenarioDidNotStopError,
+    requires_asset_claims,
 )
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 TOperationResult = TypeVar("TOperationResult")
 
 
+@requires_asset_claims(EXCLUSIVE_MOCK_USS_NOTIFICATIONS)
 class ServiceProviderNotificationBehavior(GenericTestScenario):
     SUB_TYPE = register_resource_type(399, "Subscription")
 

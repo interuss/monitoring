@@ -15,8 +15,14 @@ from monitoring.uss_qualifier.resources.astm.f3548.v21.dss import DSSInstanceRes
 from monitoring.uss_qualifier.resources.communications import ClientIdentityResource
 from monitoring.uss_qualifier.resources.interuss import IDGeneratorResource
 from monitoring.uss_qualifier.resources.resource import MissingResourceError
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    DSS_AVAILABILITY_FOR_PLANNING,
+)
 from monitoring.uss_qualifier.scenarios.astm.utm.dss import test_step_fragments
-from monitoring.uss_qualifier.scenarios.scenario import TestScenario
+from monitoring.uss_qualifier.scenarios.scenario import (
+    TestScenario,
+    requires_asset_claims,
+)
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 OIR_TYPE = register_resource_type(
@@ -24,6 +30,7 @@ OIR_TYPE = register_resource_type(
 )
 
 
+@requires_asset_claims(DSS_AVAILABILITY_FOR_PLANNING)
 class DSSOVNRequest(TestScenario):
     def __init__(
         self,

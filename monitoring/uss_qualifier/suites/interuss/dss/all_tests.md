@@ -8,7 +8,6 @@
 - `f3411v22a_dss_instances`: `resources.astm.f3411.DSSInstancesResource` (optional)
 - `f3548v21_dss_instances`: `resources.astm.f3548.v21.dss.DSSInstancesResource` (optional)
 - `dss_datastore_cluster`: `resources.interuss.datastore.DatastoreDBClusterResource` (optional)
-- `shared_asset_coordinator`: `resources.interuss.shared_asset_coordination.SharedAssetCoordinatorResource` (optional)
 - `utm_client_identity`: `resources.communications.ClientIdentityResource`
 - `id_generator`: `resources.interuss.IDGeneratorResource`
 - `service_area`: `resources.netrid.ServiceAreaResource` (optional)
@@ -722,12 +721,6 @@
     <td><a href="../../../requirements/astm/f3548/v21.md">SCD0100</a></td>
     <td>Implemented</td>
     <td><a href="../../../scenarios/astm/utm/dss/op_intent_ref_state_transitions.md">ASTM F3548-21 UTM DSS Operational Intent Reference State Transitions</a></td>
-  </tr>
-  <tr>
-    <td rowspan="1" style="vertical-align:top;"><a href="../../../requirements/interuss/automated_testing/coordination.md">interuss<br>.automated_testing<br>.coordination</a></td>
-    <td><a href="../../../requirements/interuss/automated_testing/coordination.md">AccessSharedAssets</a></td>
-    <td>Implemented</td>
-    <td><a href="../../../scenarios/astm/utm/dss/uss_availability_mutation.md">ASTM Availability DSS: USS Availability Mutation</a><br><a href="../../../scenarios/astm/utm/dss/synchronization/uss_availability_synchronization.md">ASTM SCD DSS: USS Availability Synchronization</a></td>
   </tr>
   <tr>
     <td rowspan="2" style="vertical-align:top;"><a href="../../../requirements/interuss/f3411/dss_endpoints.md">interuss<br>.f3411<br>.dss_endpoints</a></td>

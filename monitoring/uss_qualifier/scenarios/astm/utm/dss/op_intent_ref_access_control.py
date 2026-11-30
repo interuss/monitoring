@@ -22,7 +22,13 @@ from monitoring.uss_qualifier.resources.flight_planning.flight_intent_validation
     validate_flight_intent_templates,
 )
 from monitoring.uss_qualifier.resources.interuss import IDGeneratorResource
-from monitoring.uss_qualifier.scenarios.scenario import TestScenario
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    DSS_AVAILABILITY_FOR_PLANNING,
+)
+from monitoring.uss_qualifier.scenarios.scenario import (
+    TestScenario,
+    requires_asset_claims,
+)
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 # A base URL for a USS that is not expected to be ever called
@@ -31,6 +37,7 @@ from monitoring.uss_qualifier.suites.suite import ExecutionContext
 DUMMY_USS_BASE_URL = make_fake_url()
 
 
+@requires_asset_claims(DSS_AVAILABILITY_FOR_PLANNING)
 class OpIntentReferenceAccessControl(TestScenario):
     """
     Tests that the DSS only allows a client to edit their own flight intents, but not those of another USS.

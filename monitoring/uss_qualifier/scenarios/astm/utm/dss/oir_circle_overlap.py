@@ -21,11 +21,17 @@ from monitoring.monitorlib.testing import make_fake_url
 from monitoring.uss_qualifier.resources import PlanningAreaResource
 from monitoring.uss_qualifier.resources.astm.f3548.v21.dss import DSSInstanceResource
 from monitoring.uss_qualifier.resources.interuss.id_generator import IDGeneratorResource
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    DSS_AVAILABILITY_FOR_PLANNING,
+)
 from monitoring.uss_qualifier.scenarios.astm.utm.dss import test_step_fragments
 from monitoring.uss_qualifier.scenarios.astm.utm.dss.fragments.oir import (
     crud as oir_fragments,
 )
-from monitoring.uss_qualifier.scenarios.scenario import TestScenario
+from monitoring.uss_qualifier.scenarios.scenario import (
+    TestScenario,
+    requires_asset_claims,
+)
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
@@ -33,6 +39,7 @@ class FixtureUnavailable(Exception):
     """No valid cross-boundary circular fixture fits in the planning area."""
 
 
+@requires_asset_claims(DSS_AVAILABILITY_FOR_PLANNING)
 class OIRCircleOverlap(TestScenario):
     """Check discovery of OIRs through genuinely overlapping circular queries."""
 

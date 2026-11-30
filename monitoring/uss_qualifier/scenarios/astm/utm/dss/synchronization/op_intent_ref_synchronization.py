@@ -20,6 +20,9 @@ from monitoring.uss_qualifier.resources.astm.f3548.v21.dss import (
 )
 from monitoring.uss_qualifier.resources.communications import ClientIdentityResource
 from monitoring.uss_qualifier.resources.interuss.id_generator import IDGeneratorResource
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    DSS_AVAILABILITY_FOR_PLANNING,
+)
 from monitoring.uss_qualifier.scenarios.astm.utm.dss import test_step_fragments
 from monitoring.uss_qualifier.scenarios.astm.utm.dss.validators.oir_validator import (
     TIME_TOLERANCE_SEC,
@@ -28,10 +31,12 @@ from monitoring.uss_qualifier.scenarios.astm.utm.dss.validators.oir_validator im
 from monitoring.uss_qualifier.scenarios.scenario import (
     ScenarioCannotContinueError,
     TestScenario,
+    requires_asset_claims,
 )
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
+@requires_asset_claims(DSS_AVAILABILITY_FOR_PLANNING)
 class OIRSynchronization(TestScenario):
     """
     A scenario that checks if multiple DSS instances properly synchronize

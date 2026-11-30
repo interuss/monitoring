@@ -8,7 +8,6 @@ resources:
   dss_instances: resources.astm.f3548.v21.DSSInstancesResource?
   interuss_dss_instances: resources.astm.f3548.v21.DSSInstancesResource?
   dss_datastore_cluster: resources.interuss.datastore.DatastoreDBClusterResource?
-  shared_asset_coordinator: resources.interuss.shared_asset_coordination.SharedAssetCoordinatorResource?
 
   conflicting_flights_provider: resources.resource.ResourceProvidingResource[resources.flight_planning.FlightIntentsResource]
   priority_preemption_flights_provider: resources.resource.ResourceProvidingResource[resources.flight_planning.FlightIntentsResource]?
@@ -146,7 +145,6 @@ actions:
       dss_probing_environments: dss_probing_environments
       dss_instances: dss_instances
       dss_datastore_cluster: dss_datastore_cluster?
-      shared_asset_coordinator: shared_asset_coordinator?
       second_utm_auth: second_utm_auth?
       utm_client_identity: utm_client_identity
       problematically_big_area: problematically_big_area
@@ -161,7 +159,6 @@ actions:
             utm_client_identity: utm_client_identity
             all_dss_instances: dss_instances
             dss_datastore_cluster: dss_datastore_cluster?
-            shared_asset_coordinator: shared_asset_coordinator?
             flight_intents: flight_intents
             id_generator: id_generator
             planning_area: planning_area
@@ -201,7 +198,6 @@ actions:
     resources:
       single_planner_environments: single_planner_environments
       dss: dss
-      shared_asset_coordinator: shared_asset_coordinator?
       mock_uss: mock_uss?
       utm_auth: utm_auth?
     specification:
@@ -215,7 +211,6 @@ actions:
             non_conflicting_flights: non_conflicting_flights
             conflicting_flights: conflicting_flights
             dss: dss
-            shared_asset_coordinator: shared_asset_coordinator?
             mock_uss: mock_uss?
             utm_auth: utm_auth?
 - test_scenario:

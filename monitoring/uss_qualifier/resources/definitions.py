@@ -27,3 +27,6 @@ class ResourceDeclaration(ImplicitDict):
 class ResourceCollection(ImplicitDict):
     resource_declarations: dict[ResourceID, ResourceDeclaration]
     """Mapping of globally (within resource collection) unique name identifying a resource to the declaration of that resource"""
+
+    shared_asset_coordinator: ResourceID | None
+    """ID of the shared asset coordinator in resource_declarations, if configured for the test run."""

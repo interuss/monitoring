@@ -33,9 +33,12 @@ The release notes should contain at least the following sections:
 
 --------------------------------------------------------------------------------------------------------------------
 
-# Release Notes for v0.38.1
+# Release Notes for v0.39.0
 
 ## Mandatory migration tasks
+
+* For any uss_qualifier test configurations that provided a shared asset coordinator to individual test scenarios, this shared asset coordinator resource must now be specified directly in the test configuration's `ResourceCollection` (`v1.test_run.resources.shared_asset_coordinator`).
+    * This resource no longer needs to be propagated to each test scenario individually.
 
 ## Optional migration tasks
 

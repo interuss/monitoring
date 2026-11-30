@@ -16,7 +16,6 @@ function(env) {
 
           // Mapping of <resource name in test suite> to <resource name in resource pool>
           resources: {
-            shared_asset_coordinator: 'shared_asset_coordinator',
             id_generator: 'id_generator',
             utm_client_identity: 'utm_client_identity',
             test_env_version_providers: 'test_env_version_providers',
@@ -64,6 +63,7 @@ function(env) {
       //   1) directly in the test suite or
       //   2) to create another resource in the pool
       resources: {
+        shared_asset_coordinator: 'shared_asset_coordinator',
         resource_declarations: env.resource_declarations + {
           shared_asset_coordinator: {
             resource_type: 'resources.interuss.shared_asset_coordination.TestRunSharedAssetCoordinatorResource',
