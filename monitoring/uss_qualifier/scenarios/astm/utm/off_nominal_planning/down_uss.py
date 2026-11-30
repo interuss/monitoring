@@ -34,11 +34,8 @@ from monitoring.uss_qualifier.resources.flight_planning.flight_intent_validation
 from monitoring.uss_qualifier.resources.flight_planning.flight_planners import (
     FlightPlannerResource,
 )
-from monitoring.uss_qualifier.resources.interuss.shared_asset_coordination import (
-    AssetClaim,
-    Exclusive,
-    SharedAssetIdentifier,
-    SharedAssetType,
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    EXCLUSIVE_DSS_AVAILABILITY,
 )
 from monitoring.uss_qualifier.scenarios.astm.utm.clear_area_validation import (
     validate_clear_area,
@@ -61,12 +58,7 @@ from monitoring.uss_qualifier.scenarios.scenario import (
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
-@requires_asset_claims(
-    AssetClaim(
-        SharedAssetIdentifier(asset_type=SharedAssetType.DSSAvailability),
-        Exclusive(),
-    )
-)
+@requires_asset_claims(EXCLUSIVE_DSS_AVAILABILITY)
 class DownUSS(TestScenario):
     flight1_planned: FlightInfoTemplate
 
