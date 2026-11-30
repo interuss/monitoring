@@ -31,6 +31,9 @@ from monitoring.uss_qualifier.resources.interuss.mock_uss.client import (
     MockUSSClient,
     MockUSSResource,
 )
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    DSS_AVAILABILITY_FOR_PLANNING,
+)
 from monitoring.uss_qualifier.scenarios.astm.utm.data_exchange_validation.test_steps.expected_interactions_test_steps import (
     expect_mock_uss_receives_op_intent_notification,
     expect_no_interuss_post_interactions,
@@ -62,7 +65,7 @@ from monitoring.uss_qualifier.scenarios.scenario import (
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
-@requires_asset_claims(EXCLUSIVE_MOCK_USS_NOTIFICATIONS)
+@requires_asset_claims(DSS_AVAILABILITY_FOR_PLANNING, EXCLUSIVE_MOCK_USS_NOTIFICATIONS)
 class GetOpResponseDataValidationByUSS(TestScenario):
     flight_1: FlightInfoTemplate
     flight_2: FlightInfoTemplate

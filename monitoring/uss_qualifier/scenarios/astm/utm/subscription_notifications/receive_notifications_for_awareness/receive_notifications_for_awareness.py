@@ -24,6 +24,9 @@ from monitoring.uss_qualifier.resources.interuss.mock_uss.client import (
     MockUSSClient,
     MockUSSResource,
 )
+from monitoring.uss_qualifier.scenarios.astm.utm.asset_claims import (
+    DSS_AVAILABILITY_FOR_PLANNING,
+)
 from monitoring.uss_qualifier.scenarios.astm.utm.subscription_notifications.test_steps.validate_notification_received import (
     expect_tested_uss_receives_notification_from_mock_uss,
 )
@@ -46,7 +49,7 @@ from monitoring.uss_qualifier.scenarios.scenario import (
 from monitoring.uss_qualifier.suites.suite import ExecutionContext
 
 
-@requires_asset_claims(EXCLUSIVE_MOCK_USS_NOTIFICATIONS)
+@requires_asset_claims(DSS_AVAILABILITY_FOR_PLANNING, EXCLUSIVE_MOCK_USS_NOTIFICATIONS)
 class ReceiveNotificationsForAwareness(TestScenario):
     flight_1_planned: FlightInfoTemplate
     flight_2_planned: FlightInfoTemplate
