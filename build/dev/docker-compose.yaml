@@ -3,7 +3,7 @@
 services:
 
   crdb:
-    image: cockroachdb/cockroach:v24.1.3
+    image: cockroachdb/cockroach:v24.1.3@sha256:1936a3bf5a7121bca0ae78094f87073b96a513369661279698f6ef3985d4eb63
     entrypoint: /db-entrypoint.sh
     # 128MB limits allow larger numbers of nodes on a single machine
     command: /cockroach/cockroach.sh start --insecure --join=db1.uss1.localutm --cache=128MiB --max-sql-memory=128MiB --locality=uss=${USS_IDX:?},node=${USS_IDX:?}-${USS_NODE_IDX:?}
@@ -31,7 +31,7 @@ services:
       start_interval: 5s
 
   ybdb:
-    image: interuss/yugabyte:2025.1.2.1-interuss
+    image: interuss/yugabyte:2025.1.2.1-interuss@sha256:be167ef273d53fc8d8772e81b773d43d5dcef042aa2054aa374f9dfe4210038a
     entrypoint: /db-entrypoint.sh
     # ysql_output_buffer_size needs to be increased to allow ysql to retry read restart errors. https://docs.yugabyte.com/preview/reference/configuration/yb-tserver/#ysql-output-buffer-size
     command: sh -c "bin/yugabyted start --background=false --tserver_flags=ysql_output_buffer_size=1048576 --advertise_address=$$YBDB_HOST --join=$$([ "$$YBDB_HOST" = db1.uss1.localutm ] || echo db1.uss1.localutm)"
@@ -63,7 +63,7 @@ services:
       retries: 10
 
   crdb-init:
-    image: cockroachdb/cockroach:v24.1.3
+    image: cockroachdb/cockroach:v24.1.3@sha256:1936a3bf5a7121bca0ae78094f87073b96a513369661279698f6ef3985d4eb63
     profiles: [bootstrap-crdb]
     depends_on: [crdb]
     # The entrypoint below sets the CRDB zones to have as many replicas as there are USSs (for all tables), combined with the fact that CRDB will try to distribute replicas uniformly over zones (which are defined by locality), this ensures that each USS has at least a replica.
@@ -214,7 +214,7 @@ services:
       start_interval: 5s
 
   dss_loadbalancer:
-    image: haproxy:2.9-alpine
+    image: haproxy:2.9.15-alpine@sha256:3e29449a6beed63262e36104adf531b4e41b359f61937303f5ea8607987b3748
     profiles: [lb]
     entrypoint: /startup/lb-entrypoint.sh
     hostname: dss.lb.localutm
