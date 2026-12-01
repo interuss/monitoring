@@ -24,7 +24,18 @@ updates:
       cronjob: "0 0 1,15 * *"
 
   - package-ecosystem: "docker"
-    directory: "/test/repo_hygiene/"
+    directories:
+      - "/test/repo_hygiene/"
+      - "/monitoring/mock_uss/deployment/gcp/"
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: "daily"
+
+  - package-ecosystem: "docker-compose"
+    directories:
+      - "/build/dev/"
+      - "/monitoring/mock_uss/"
     cooldown:
       default-days: 7
     schedule:
