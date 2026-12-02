@@ -16,6 +16,7 @@ from monitoring.benchmarker.configurations.users import (
 )
 from monitoring.benchmarker.engine.coordination import CoordinationGroupID, Coordinator
 from monitoring.benchmarker.engine.operations import ExecutedOperation
+from monitoring.benchmarker.engine.saturation import record_delay
 from monitoring.benchmarker.engine.users.flight_planner.astm_net_rid import (
     ASTMNetRIDHandler,
 )
@@ -138,6 +139,9 @@ class FlightPlannerUser(VirtualUser):
                 if stop_event.is_set():
                     heapq.heappush(action_queue, next_action)
                     break
+                record_delay(
+                    (datetime.now(UTC) - next_action.timestamp).total_seconds()
+                )
 
             # Perform the action
             new_actions = await next_action.start()
