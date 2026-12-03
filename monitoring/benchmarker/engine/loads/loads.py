@@ -19,6 +19,7 @@ from monitoring.benchmarker.engine.operations import ExecutedOperation
 from monitoring.benchmarker.reports.report import (
     BenchmarkScenarioStepReport,
     CleanupReport,
+    ResourceSample,
 )
 from monitoring.uss_qualifier.resources.definitions import ResourceID
 
@@ -32,13 +33,16 @@ async def run_scenario_load(
     scenario_name: BenchmarkScenarioName,
     record_query_details: bool,
 ) -> tuple[
-    list[ExecutedOperation], list[BenchmarkScenarioStepReport], CleanupReport | None
+    list[ExecutedOperation],
+    list[BenchmarkScenarioStepReport],
+    CleanupReport | None,
+    list[ResourceSample] | None,
 ]:
     """Execute a scenario load."""
     gc.disable()
     try:
         if load_spec.user_ramp:
-            return await run_user_ramp_load(
+            return *await run_user_ramp_load(
                 load_spec.user_ramp,
                 user_specs_map,
                 resource_pool,
@@ -46,9 +50,9 @@ async def run_scenario_load(
                 coordinator,
                 scenario_name,
                 record_query_details,
-            )
+            ), None
         elif load_spec.user_search:
-            return await run_user_search_load(
+            return *await run_user_search_load(
                 load_spec.user_search,
                 user_specs_map,
                 resource_pool,
@@ -56,7 +60,7 @@ async def run_scenario_load(
                 coordinator,
                 scenario_name,
                 record_query_details,
-            )
+            ), None
         else:
             raise NotImplementedError(
                 f"Load specification '{load_spec.name}' does not specify any supported load type"
