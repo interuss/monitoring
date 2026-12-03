@@ -17,6 +17,7 @@ from monitoring.benchmarker.engine.users.flight_planner.flight_planner import (
 )
 from monitoring.benchmarker.engine.users.framework import VirtualUser
 from monitoring.benchmarker.engine.users.netrid_dp import NetRIDDisplayProviderUser
+from monitoring.benchmarker.engine.users.op_intent_inserter import OpIntentInserterUser
 from monitoring.uss_qualifier.resources.definitions import ResourceID
 
 
@@ -65,9 +66,21 @@ def create_entity_batch_user(
     random: Random,
     queue: EntityQueue,
 ) -> EntityBatchUser:
-    raise NotImplementedError(
-        f"User type '{user_spec.name}' does not support entity batches"
-    )
+    if user_spec.op_intent_inserter is not None:
+        return OpIntentInserterUser(
+            user_id,
+            user_spec,
+            resource_pool,
+            executor,
+            coordinator,
+            record_operation,
+            random,
+            queue,
+        )
+    else:
+        raise NotImplementedError(
+            f"User type '{user_spec.name}' does not support entity batches"
+        )
 
 
 def enumerate_coordination_groups(
@@ -78,7 +91,7 @@ def enumerate_coordination_groups(
             yield from FlightPlannerUser.enumerate_coordination_groups(
                 user.flight_planner
             )
-        elif user.netrid_dp:
+        elif user.netrid_dp or user.op_intent_inserter:
             pass
         else:
             raise NotImplementedError()
