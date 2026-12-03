@@ -62,7 +62,7 @@ If, for any of the rejected requests above, the USS under test does not return a
 
 uss_qualifier sends the USS under test's notifyOperationalIntentDetailsChanged endpoint a notification that an arbitrary operational intent was removed, using several kinds of credentials not permitted by [the OpenAPI specification](https://github.com/astm-utm/Protocol/blob/v1.0.0/utm.yaml#L3610-L3612).
 
-uss_qualifier then sends, with valid credentials and an appropriate scope, a notification that the operational intent planned by the USS under test was removed. Since uss_qualifier is not the manager of this operational intent, [the OpenAPI specification](https://github.com/astm-utm/Protocol/blob/v1.0.0/utm.yaml#L3646-L3656) requires the USS under test to reject it.
+uss_qualifier then sends, with valid credentials and an appropriate scope, a notification that the operational intent planned by the USS under test was removed. Since uss_qualifier is not the manager of this operational intent, the USS should reject it.
 
 #### ⚠️ Notify operational intent details changed with missing credentials check
 
@@ -78,7 +78,7 @@ If the USS under test accepts an operational intent details change notification 
 
 #### ⚠️ Notify operational intent details changed by a non-manager check
 
-If the USS under test does not reject with a 403 an operational intent details change notification sent with valid credentials by a client that is not the manager of the operational intent, it is in violation of **[astm.f3548.v21.USS0105,3](../../../../requirements/astm/f3548/v21.md)**.
+If the USS under test does not reject with a 403 an operational intent details change notification sent with valid credentials by a client that is not the manager of the operational intent, it is in violation of **[astm.f3548.v21.USS0105,3](../../../../requirements/astm/f3548/v21.md)** because [the OpenAPI specification](https://github.com/astm-utm/Protocol/blob/v1.0.0/utm.yaml#L3646-L3656) requires the USS under test to reject it.
 
 #### ⚠️ Unauthorized requests return the proper error message body check
 
