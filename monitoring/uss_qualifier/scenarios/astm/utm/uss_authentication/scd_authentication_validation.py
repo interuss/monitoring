@@ -41,6 +41,9 @@ from monitoring.uss_qualifier.resources.flight_planning.flight_intent_validation
     ExpectedFlightIntent,
     validate_flight_intent_templates,
 )
+from monitoring.uss_qualifier.scenarios.astm.utm.auth_validator import (
+    GenericAuthValidator,
+)
 from monitoring.uss_qualifier.scenarios.astm.utm.test_steps import (
     OpIntentValidator,
 )
@@ -129,7 +132,7 @@ class SCDAuthenticationValidation(TestScenario):
         self.end_test_step()
 
         self.begin_test_step("Notify operational intent details changed authentication")
-        self._verify_notify_oi_details_changed(uss)
+        self._verify_notify_oi_details_changed(uss, oi_ref)
         self.end_test_step()
 
         self.begin_test_step("Make USS report authentication")
@@ -140,7 +143,7 @@ class SCDAuthenticationValidation(TestScenario):
 
         self.end_test_scenario()
 
-    def _resolve_oi_ref(self) -> OperationalIntentReference | None:
+    def _resolve_oi_ref(self) -> OperationalIntentReference:
         flight = self.flight_1.resolve(self.time_context.evaluate_now())
         with OpIntentValidator(
             self,
@@ -154,14 +157,14 @@ class SCDAuthenticationValidation(TestScenario):
                 flight,
                 flight_planning_state=self.flight_planning_state,
             )
-            return validator.expect_shared(as_planned)
-
-    def _resolve_uss(self, oi_ref: OperationalIntentReference | None) -> USSInstance:
+            oi_ref = validator.expect_shared(as_planned)
         if oi_ref is None:
             raise ScenarioCannotContinueError(
                 "Could not find the operational intent reference created by the USS under test"
             )
+        return oi_ref
 
+    def _resolve_uss(self, oi_ref: OperationalIntentReference) -> USSInstance:
         base_url = oi_ref.uss_base_url
         return USSInstance(
             participant_id=self.tested_uss.participant_id,
@@ -187,7 +190,9 @@ class SCDAuthenticationValidation(TestScenario):
             ),
         ).verify_endpoint_authentication()
 
-    def _verify_notify_oi_details_changed(self, uss: USSInstance):
+    def _verify_notify_oi_details_changed(
+        self, uss: USSInstance, oi_ref: OperationalIntentReference
+    ):
         op = OPERATIONS[OperationID.NotifyOperationalIntentDetailsChanged]
         EndpointAuthValidator(
             scenario=self,
@@ -211,6 +216,41 @@ class SCDAuthenticationValidation(TestScenario):
                 ),
             ),
         ).verify_endpoint_authentication()
+
+        if self.utm_auth.adapter.get_sub() == oi_ref.manager:
+            self.record_note(
+                "Notify operational intent details changed by a non-manager",
+                "uss_qualifier is the manager of the operational intent; non-manager check skipped",
+            )
+            return
+
+        auth_validator = GenericAuthValidator(self, uss, Scope.StrategicCoordination)
+        query = auth_validator.query_valid_auth(
+            verb=op.verb,
+            url=op.path,
+            query_type=QueryType.F3548v21USSNotifyOperationalIntentDetailsChanged,
+            participant_id=uss.participant_id,
+            json=PutOperationalIntentDetailsParameters(
+                operational_intent_id=oi_ref.id,
+                subscriptions=[
+                    SubscriptionState(
+                        subscription_id=oi_ref.subscription_id,
+                        notification_index=0,
+                    )
+                ],
+            ),
+        )
+        with self.check(
+            "Notify operational intent details changed by a non-manager",
+            uss.participant_id,
+        ) as check:
+            if query.status_code != 403:
+                check.record_failed(
+                    summary=f"Expected 403, got {query.status_code}",
+                    query_timestamps=[query.request.timestamp],
+                )
+        if query.status_code == 403:
+            auth_validator.verify_4xx_response(query)
 
     def _verify_make_uss_report(self, uss: USSInstance):
         op = OPERATIONS[OperationID.MakeUssReport]

@@ -130,6 +130,24 @@ def scdsc_notify_operational_intent_details_changed():
             400,
         )
 
+    client_id = getattr(flask.request, "jwt").client_id
+
+    for f in db.value.flights.values():
+        if (
+            f
+            and f.op_intent
+            and f.op_intent.reference.id == op_intent_data.operational_intent_id
+            and f.op_intent.reference.manager != client_id
+        ):
+            return (
+                flask.jsonify(
+                    ErrorResponse(
+                        message=f"Client {client_id} is not the manager of operational intent {op_intent_data.operational_intent_id}"
+                    )
+                ),
+                403,
+            )
+
     if op_intent_data.operational_intent:
         # An op intent is being created or modified; check if it conflicts with any flights we're managing
         with db.transact() as tx:
