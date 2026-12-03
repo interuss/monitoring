@@ -8,6 +8,10 @@ from monitoring.benchmarker.configurations.users import (
 )
 from monitoring.benchmarker.engine.coordination import CoordinationGroupID, Coordinator
 from monitoring.benchmarker.engine.operations import ExecutedOperation
+from monitoring.benchmarker.engine.users.entity_batch import (
+    EntityBatchUser,
+    EntityQueue,
+)
 from monitoring.benchmarker.engine.users.flight_planner.flight_planner import (
     FlightPlannerUser,
 )
@@ -49,6 +53,21 @@ def create_virtual_user(
         raise NotImplementedError(
             f"User type '{user_spec.name}' does not specify any implemented behavior"
         )
+
+
+def create_entity_batch_user(
+    user_id: str,
+    user_spec: BenchmarkUserSpecification,
+    resource_pool: dict[ResourceID, Any],
+    executor: ThreadPoolExecutor,
+    coordinator: Coordinator,
+    record_operation: Callable[[ExecutedOperation], None],
+    random: Random,
+    queue: EntityQueue,
+) -> EntityBatchUser:
+    raise NotImplementedError(
+        f"User type '{user_spec.name}' does not support entity batches"
+    )
 
 
 def enumerate_coordination_groups(
