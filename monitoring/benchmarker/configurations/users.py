@@ -208,6 +208,45 @@ class NetRIDDisplayProviderSpecification(ImplicitDict):
     """How the display provider establishes subscriptions to serve its observers."""
 
 
+class OpIntentInserterSpecification(ImplicitDict):
+    """User creating Accepted operational intent references without subscription and never deleting them."""
+
+    dss_pool: list[ResourceID]
+    """Benchmark configuration must contain a `resources.astm.f3548.v21.DSSInstanceResource` or `resources.astm.f3548.v21.DSSInstancesResource` resource with each of these names."""
+
+    dss_selection_strategy: Optional[ASTMDSSSelectionStrategy]
+
+    origin: LatLngPoint
+    """The first S2 cell used is the one containing this point."""
+
+    s2_level: int = 13
+    """Level of the S2 cells used."""
+
+    s2_cells: int
+    """Number of consecutive S2 cells (in Hilbert curve order from origin) across which operational intent references are spread round-robin."""
+
+    footprint_deg: float
+    """Side (degrees) of the square footprint of each operational intent reference, centered on its S2 cell center."""
+
+    altitude_base_m: float
+    """Lower altitude (W84, meters) of the first operational intent reference in each S2 cell."""
+
+    altitude_step_m: float
+    """The n-th operational intent reference in an S2 cell occupies [altitude_base_m + n * altitude_step_m, altitude_base_m + (n + 0.5) * altitude_step_m] so that none intersect."""
+
+    start_after: StringBasedTimeDelta
+    """Operational intent references start this long after their creation."""
+
+    duration: StringBasedTimeDelta
+    """Duration of each operational intent reference."""
+
+    max_attempts: int
+    """Maximum number of attempts to insert one operational intent reference before the user fails."""
+
+    retry_delay: StringBasedTimeDelta
+    """Delay before verifying or retrying a failed insertion."""
+
+
 class BenchmarkUserSpecification(ImplicitDict):
     name: BenchmarkUserName
 
@@ -216,3 +255,6 @@ class BenchmarkUserSpecification(ImplicitDict):
 
     netrid_dp: Optional[NetRIDDisplayProviderSpecification]
     """User is a NetRID display provider serving virtual observers."""
+
+    op_intent_inserter: Optional[OpIntentInserterSpecification]
+    """User inserts operational intent references that stay in the DSS."""

@@ -87,6 +87,44 @@ class CleanupReport(ImplicitDict):
     """Time cleanup ended."""
 
 
+class ContainerResourceSample(ImplicitDict):
+    container: str
+    """Docker Compose service of the container."""
+
+    memory_usage_bytes: int
+
+    memory_anon_bytes: int
+
+    memory_file_bytes: int
+
+    cpu_usage_ns: int
+    """Cumulative CPU time consumed by the container."""
+
+    io_read_bytes: int
+    """Cumulative bytes read from block devices."""
+
+    io_write_bytes: int
+    """Cumulative bytes written to block devices."""
+
+    disk_bytes: Optional[dict[str, int]]
+    """Allocated disk space per path, when measured."""
+
+
+class ResourceSample(ImplicitDict):
+    time: StringBasedDateTime
+
+    operations: int
+    """Number of successful operations when this sample was taken."""
+
+    stored: int
+    """Number of entities stored in the system under test when this sample was taken."""
+
+    at_rest: bool
+    """True if no operation was in progress when this sample was taken."""
+
+    containers: list[ContainerResourceSample]
+
+
 class BenchmarkScenarioReport(ImplicitDict):
     operations: list[OperationsByType]
     """All operations that occurred during the benchmark run."""
@@ -96,6 +134,9 @@ class BenchmarkScenarioReport(ImplicitDict):
 
     cleanup: CleanupReport | None
     """Information about cleanup activities for this scenario."""
+
+    resource_samples: Optional[list[ResourceSample]]
+    """Container resources sampled during this scenario."""
 
     metadata: Optional[dict]
     """Arbitrary metadata copied from the scenario specification."""
