@@ -35,9 +35,9 @@ from monitoring.monitorlib.kml.historical import (
 )
 
 
-def _decode_body(body: str | None) -> dict | None:
+def _decode_body(body: str | None) -> dict:
     if not body:
-        return None
+        return {}
     return json.loads(base64.b64decode(body))
 
 
@@ -95,7 +95,7 @@ def _constraint(constraint: Constraint, t: datetime) -> HistoricalVolumesCollect
 
 
 def _put_oir(
-    record: ExchangeRecord, req: dict | None, resp: dict | None, t: datetime
+    record: ExchangeRecord, req: dict, resp: dict, t: datetime
 ) -> HistoricalVolumesCollection:
     params = ImplicitDict.parse(req, PutOperationalIntentReferenceParameters)
     ref = ImplicitDict.parse(
@@ -112,7 +112,7 @@ def _put_oir(
 
 
 def _delete_oir(
-    record: ExchangeRecord, req: dict | None, resp: dict | None, t: datetime
+    record: ExchangeRecord, req: dict, resp: dict, t: datetime
 ) -> HistoricalVolumesCollection:
     ref = ImplicitDict.parse(
         resp, ChangeOperationalIntentReferenceResponse
@@ -121,7 +121,7 @@ def _delete_oir(
 
 
 def _notify_op_intent(
-    record: ExchangeRecord, req: dict | None, resp: dict | None, t: datetime
+    record: ExchangeRecord, req: dict, resp: dict, t: datetime
 ) -> HistoricalVolumesCollection:
     params = ImplicitDict.parse(req, PutOperationalIntentDetailsParameters)
     if "operational_intent" in params and params.operational_intent:
@@ -134,7 +134,7 @@ def _notify_op_intent(
 
 
 def _get_op_intent(
-    record: ExchangeRecord, req: dict | None, resp: dict | None, t: datetime
+    record: ExchangeRecord, req: dict, resp: dict, t: datetime
 ) -> HistoricalVolumesCollection:
     return _op_intent(
         ImplicitDict.parse(
@@ -145,7 +145,7 @@ def _get_op_intent(
 
 
 def _put_cr(
-    record: ExchangeRecord, req: dict | None, resp: dict | None, t: datetime
+    record: ExchangeRecord, req: dict, resp: dict, t: datetime
 ) -> HistoricalVolumesCollection:
     params = ImplicitDict.parse(req, PutConstraintReferenceParameters)
     ref = ImplicitDict.parse(
@@ -162,7 +162,7 @@ def _put_cr(
 
 
 def _delete_cr(
-    record: ExchangeRecord, req: dict | None, resp: dict | None, t: datetime
+    record: ExchangeRecord, req: dict, resp: dict, t: datetime
 ) -> HistoricalVolumesCollection:
     ref = ImplicitDict.parse(
         resp, ChangeConstraintReferenceResponse
@@ -171,7 +171,7 @@ def _delete_cr(
 
 
 def _notify_constraint(
-    record: ExchangeRecord, req: dict | None, resp: dict | None, t: datetime
+    record: ExchangeRecord, req: dict, resp: dict, t: datetime
 ) -> HistoricalVolumesCollection:
     params = ImplicitDict.parse(req, PutConstraintDetailsParameters)
     if "constraint" in params and params.constraint:
@@ -182,7 +182,7 @@ def _notify_constraint(
 
 
 def _get_constraint(
-    record: ExchangeRecord, req: dict | None, resp: dict | None, t: datetime
+    record: ExchangeRecord, req: dict, resp: dict, t: datetime
 ) -> HistoricalVolumesCollection:
     return _constraint(
         ImplicitDict.parse(resp, GetConstraintDetailsResponse).constraint, t
@@ -192,7 +192,7 @@ def _get_constraint(
 _HANDLERS: dict[
     OperationID,
     Callable[
-        [ExchangeRecord, dict | None, dict | None, datetime],
+        [ExchangeRecord, dict, dict, datetime],
         HistoricalVolumesCollection,
     ],
 ] = {
@@ -235,9 +235,7 @@ def render_usslogsets_kml(log_sets: list[USSLogSet]) -> str:
             continue
         if record.get("problem") or not 200 <= (record.response_code or 0) < 300:
             continue
-        t = (
-            record.response_time if record.get("response_time") else record.request_time
-        ).value.datetime
+        t = (record.get("response_time") or record.request_time).value.datetime
         try:
             hvc = _HANDLERS[op_id](
                 record,

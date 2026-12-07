@@ -143,8 +143,10 @@ def test_render_usslogsets_kml():
 
     root = etree.fromstring(render_usslogsets_kml([uss1, uss2]).encode("utf-8"))
     doc = root.find("kml:Document", KML_NS)
+    assert doc is not None
     assert _folder_names(doc) == ["OperationalIntent"]
     oi_folder = doc.find("kml:Folder", KML_NS)
+    assert oi_folder is not None
     assert _folder_names(oi_folder) == ["uss1 oi1"]
     assert _folder_names(oi_folder.find("kml:Folder", KML_NS)) == [
         "v1 (ovn1)",
