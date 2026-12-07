@@ -34,7 +34,7 @@ local workloads = [
 
 local netem = function(delay_ms) 'delay %dms' % delay_ms;
 
-local pool_env = { NUM_USS: std.toString(num_uss), NUM_NODES: '1', DB_TYPE: 'crdb' };
+local pool_env = { NUM_USS: std.toString(num_uss), NUM_NODES: '1', DB_TYPE: 'crdb', CORE_SERVICE_EXTRA_FLAGS: '-dump_requests=false -log_level=warn -enable_time_based_notification_index' };
 
 local scenarios_of = function(wl, inst) '[s for s in report.report.scenarios if s.metadata["workload"] == "%s" and s.metadata["dss_instance"] == %d and list(completed_step_indices(s.steps))]' % [wl, inst];
 
