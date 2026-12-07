@@ -7,8 +7,10 @@ from uas_standards.astm.f3548.v21.api import (
 
 from monitoring.monitorlib.geotemporal import Volume4D
 from monitoring.monitorlib.kml.generation import (
+    BLUE,
     GREEN,
     RED,
+    TRANSLUCENT_BLUE,
     TRANSLUCENT_GREEN,
     TRANSLUCENT_LIGHTGRAY,
     TRANSLUCENT_LIGHTGREEN,
@@ -112,5 +114,15 @@ def f3548v21_styles() -> list:
             kml.LineStyle(kml.color(TRANSLUCENT_RED), kml.width(1)),
             kml.PolyStyle(kml.color(TRANSPARENT)),
             id="F3548v21ContingentFuture",
+        ),
+        kml.Style(
+            kml.LineStyle(kml.color(BLUE), kml.width(3)),
+            kml.PolyStyle(kml.color(TRANSLUCENT_BLUE)),
+            id="F3548v21Constraint",
+        ),
+        kml.Style(
+            kml.LineStyle(kml.color(TRANSLUCENT_BLUE), kml.width(1)),
+            kml.PolyStyle(kml.color(TRANSPARENT)),
+            id="F3548v21ConstraintFuture",
         ),
     ]

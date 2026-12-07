@@ -16,6 +16,7 @@ from monitoring.monitorlib.temporal import Time
 
 class VolumeType(StrEnum):
     OperationalIntent = "OperationalIntent"
+    Constraint = "Constraint"
 
 
 @dataclass
@@ -88,6 +89,8 @@ class VolumesFolder:
 def _get_style(type: VolumeType, state: str, future: bool) -> str:
     if type == VolumeType.OperationalIntent:
         return f"F3548v21{state}{'Future' if future else ''}"
+    elif type == VolumeType.Constraint:
+        return f"F3548v21Constraint{'Future' if future else ''}"
     else:
         raise NotImplementedError()
 
