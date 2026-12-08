@@ -126,7 +126,8 @@ def ui_login_usernamepassword():
         users[0].password_hash, flask.request.form["password"]
     ):
         flask_login.login_user(users[0])
-        return flask.redirect(flask.url_for("ui_login_successful"))
+        flask.flash(f"Logged in as {users[0].username}")
+        return flask.redirect(flask.url_for("tracer_home"))
     else:
         flask.flash("Invalid username/password combination")
         return flask.redirect(flask.url_for("ui_login"))
@@ -178,7 +179,8 @@ def ui_login_callback():
             401,
         )
     flask_login.login_user(users[0])
-    return flask.redirect(flask.url_for("ui_login_successful"))
+    flask.flash(f"Logged in as {users[0].username}")
+    return flask.redirect(flask.url_for("tracer_home"))
 
 
 def login_required(
@@ -211,16 +213,9 @@ def login_required(
         return decorator(_func)
 
 
-@webapp.route("/ui/login_successful")
-@login_required()
-def ui_login_successful():
-    return flask.render_template(
-        "ui/logged_in.html", current_user=flask_login.current_user
-    )
-
-
 @webapp.route("/logout")
 @login_required()
 def ui_logout():
     flask_login.logout_user()
-    return flask.redirect(flask.url_for("status"))
+    flask.flash("Logged out")
+    return flask.redirect(flask.url_for("tracer_home"))

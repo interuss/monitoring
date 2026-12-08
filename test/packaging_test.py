@@ -88,7 +88,9 @@ class InstalledWheelTest(unittest.TestCase):
     def test_distribution_contents(self):
         paths = {str(path) for path in distribution("interuss_monitoring").files or []}
         self.assertIn("monitoring/monitorlib/assets/WW15MGH.DAC", paths)
-        self.assertIn("monitoring/mock_uss/templates/ui/logged_in.html", paths)
+        self.assertIn(
+            "monitoring/mock_uss/templates/ui/username_password_login.html", paths
+        )
         self.assertIn(
             "interfaces/automated_testing/flight_planning/v1/flight_planning.yaml",
             paths,
