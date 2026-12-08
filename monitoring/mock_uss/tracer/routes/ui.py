@@ -13,12 +13,11 @@ from implicitdict import ImplicitDict, StringBasedDateTime
 from loguru import logger
 
 from monitoring.mock_uss.app import webapp
-from monitoring.mock_uss.tracer import context
+from monitoring.mock_uss.tracer import context, ui_auth
 from monitoring.mock_uss.tracer.database import db
 from monitoring.mock_uss.tracer.kml import render_historical_kml
 from monitoring.mock_uss.tracer.log_types import PollFlights, TracerLogEntry
 from monitoring.mock_uss.tracer.observation_areas import ObservationArea
-from monitoring.mock_uss.ui import auth as ui_auth
 from monitoring.monitorlib import geo, infrastructure
 from monitoring.monitorlib.fetch import rid
 

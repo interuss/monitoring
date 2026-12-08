@@ -9,7 +9,7 @@ from implicitdict import ImplicitDict, StringBasedDateTime
 from loguru import logger
 
 from monitoring.mock_uss.app import webapp
-from monitoring.mock_uss.tracer import context
+from monitoring.mock_uss.tracer import context, ui_auth
 from monitoring.mock_uss.tracer.database import db
 from monitoring.mock_uss.tracer.log_types import (
     ObservationAreaImportError,
@@ -29,7 +29,6 @@ from monitoring.mock_uss.tracer.observation_areas import (
     PutObservationAreaRequest,
 )
 from monitoring.mock_uss.tracer.tracer_poll import TASK_POLL_OBSERVATION_AREAS
-from monitoring.mock_uss.ui import auth as ui_auth
 from monitoring.monitorlib.fetch import rid
 from monitoring.monitorlib.geo import Volume3D
 from monitoring.monitorlib.geotemporal import Volume4D
