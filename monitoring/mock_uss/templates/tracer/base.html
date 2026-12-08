@@ -29,6 +29,43 @@
         <p class="notice">{{ message }}</p>
       {% endfor %}
     {% endwith %}
+    <div id="errors"></div>
+    <script>
+    function showError(title, response) {
+      let message = response;
+      let stacktrace = null;
+      try {
+        let body = JSON.parse(response);
+        message = body.message;
+        stacktrace = body.stacktrace;
+      } catch (e) {}
+      let notice = document.createElement("div");
+      notice.className = "notice";
+      let heading = document.createElement("strong");
+      heading.textContent = title;
+      notice.appendChild(heading);
+      let text = document.createElement("p");
+      text.textContent = message || "No response from server";
+      notice.appendChild(text);
+      if (stacktrace) {
+        let details = document.createElement("details");
+        let summary = document.createElement("summary");
+        summary.textContent = "Stacktrace";
+        let pre = document.createElement("pre");
+        pre.textContent = stacktrace;
+        details.appendChild(summary);
+        details.appendChild(pre);
+        notice.appendChild(details);
+      }
+      let dismiss = document.createElement("button");
+      dismiss.textContent = "Dismiss";
+      dismiss.addEventListener("click", function() { notice.remove(); });
+      notice.appendChild(dismiss);
+      let errors = document.getElementById("errors");
+      errors.replaceChildren(notice);
+      errors.scrollIntoView({behavior: "smooth"});
+    }
+    </script>
     {% block content %}{% endblock %}
   </main>
 </body>
