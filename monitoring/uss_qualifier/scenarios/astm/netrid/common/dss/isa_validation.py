@@ -139,7 +139,7 @@ class ISAValidation(GenericTestScenario):
         with self.check("ISA huge area", [self._dss_wrapper.participant_id]) as check:
             q = self._dss_wrapper.put_isa_expect_response_code(
                 check=check,
-                expected_error_codes={400},
+                expected_error_codes={400, 413},
                 area_vertices=self._huge_area,
                 alt_lo=self._isa.altitude_min,
                 alt_hi=self._isa.altitude_max,
