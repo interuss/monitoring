@@ -1,0 +1,41 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/uss_qualifier/reports/report/SkippedCheck.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A documented check that was explicitly skipped during a test step.\n\nmonitoring.uss_qualifier.reports.report.SkippedCheck, as defined in monitoring/uss_qualifier/reports/report.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "name": {
+      "description": "Name of the skipped check",
+      "type": "string"
+    },
+    "participants": {
+      "description": "Participants for which the check was skipped",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "requirements": {
+      "description": "Requirements associated with the check",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "timestamp": {
+      "description": "Time at which the check was skipped",
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "participants",
+    "requirements",
+    "timestamp"
+  ],
+  "type": "object"
+}

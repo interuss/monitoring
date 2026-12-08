@@ -73,6 +73,22 @@ class PassedCheck(ImplicitDict):
     """Participants that may not have met the relevant requirements if this check had failed"""
 
 
+class SkippedCheck(ImplicitDict):
+    """A documented check that was explicitly skipped during a test step."""
+
+    name: str
+    """Name of the skipped check"""
+
+    timestamp: StringBasedDateTime
+    """Time at which the check was skipped"""
+
+    requirements: list[RequirementID]
+    """Requirements associated with the check"""
+
+    participants: list[ParticipantID]
+    """Participants for which the check was skipped"""
+
+
 class IntentionalDelay(ImplicitDict):
     start_time: StringBasedDateTime
     """When the delay started"""
@@ -119,6 +135,9 @@ class TestStepReport(ImplicitDict):
 
     passed_checks: list[PassedCheck]
     """The checks which successfully passed in this test step"""
+
+    skipped_checks: Optional[list[SkippedCheck]]
+    """The checks explicitly skipped in this test step"""
 
     delays: Optional[list[IntentionalDelay]]
     """Delays intentionally introduced during this test step"""
