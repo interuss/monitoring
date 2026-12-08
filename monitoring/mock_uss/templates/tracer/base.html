@@ -2,29 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   {% if title %}
     <title>{{ title }} - Tracer</title>
   {% else %}
     <title>Tracer (InterUSS Platform)</title>
   {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='simple.min.css') }}">
 </head>
 <body>
-  <div>
-    Tracer:
-    <a href="{{ url_for('tracer_list_logs') }}">Home (logs)</a>
-    <a href="{{ url_for('tracer_observation_areas_ui') }}">Observation Areas</a>
-    {% if current_user.is_authenticated %}
-      <span>
-        {{ current_user.username }}
-        <a href="{{ url_for('ui_logout') }}">Log out</a>
-      </span>
-    {% else %}
-      <a href="{{ url_for('ui_login') }}">Log in</a>
-    {% endif %}
-  </div>
-  <hr>
-  <div>
+  <header>
+    <h1>Tracer</h1>
+  </header>
+  <main>
+    <nav>
+      <a href="{{ url_for('tracer_list_logs') }}">Logs</a> &middot;
+      <a href="{{ url_for('tracer_observation_areas_ui') }}">Observation Areas</a> &middot;
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('ui_logout') }}">Log out ({{ current_user.username }})</a>
+      {% else %}
+        <a href="{{ url_for('ui_login') }}">Log in</a>
+      {% endif %}
+    </nav>
     {% block content %}{% endblock %}
-  </div>
+  </main>
 </body>
 </html>

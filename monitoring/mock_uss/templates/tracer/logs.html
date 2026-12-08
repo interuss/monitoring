@@ -1,21 +1,23 @@
 {% extends "tracer/base.html" %}
 
 {% block content %}
+<h2>Logs</h2>
+<p>
+  <button onclick="window.location.href=window.location.href">Refresh</button>
+  {% if current_user.is_admin() %}
+    <a class="button" href="{{ url_for('tracer_download_logs') }}">Download logs</a>
+    <button onclick="clearAllLogs()">Clear logs</button>
+  {% endif %}
+</p>
 <ul>
-  <li>
-    <a href="javascript:window.location.href=window.location.href">&lt;Refresh&gt;</a>
-  </li>
   {% for log in logs %}
     <li>
       <a href="{{ url_for('tracer_logs', log=log) }}">{{ log }}</a>
-      {% if log in kmls %}[<a href="{{ kmls[log] }}">kml</a>]{% endif %}
+      {% if log in kmls %}<mark><a href="{{ kmls[log] }}">kml</a></mark>{% endif %}
     </li>
   {% endfor %}
 </ul>
 {% if current_user.is_admin() %}
-<p>
-  <a href="{{ url_for('tracer_download_logs') }}">Download logs</a>
-</p>
 <script>
 function clearAllLogs() {
   let random_chars = (Math.random() + 1).toString(36).slice(2, 7);
@@ -38,8 +40,5 @@ function clearAllLogs() {
   return false;
 }
 </script>
-<p>
-  <a href="#" onclick="clearAllLogs()">Clear logs</a>
-</p>
 {% endif %}
 {% endblock %}
