@@ -24,6 +24,11 @@
         <a href="{{ url_for('ui_login') }}">Log in</a>
       {% endif %}
     </nav>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}
+        <p class="notice">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
     {% block content %}{% endblock %}
   </main>
 </body>

@@ -23,6 +23,11 @@ from monitoring.monitorlib import geo, infrastructure
 from monitoring.monitorlib.fetch import rid
 
 
+@webapp.route("/tracer/")
+def tracer_home():
+    return flask.redirect(flask.url_for("tracer_list_logs"))
+
+
 @webapp.route("/tracer/logs", methods=["GET"])
 @ui_auth.login_required()
 def tracer_list_logs():
