@@ -111,7 +111,7 @@ def ui_login():
         )
         return flask.redirect(request_uri)
     else:
-        return flask.render_template("ui/username_password_login.html")
+        return flask.render_template("tracer/login.html")
 
 
 @webapp.route("/ui/login/usernamepassword", methods=["POST"])
