@@ -29,6 +29,7 @@ sweep(
     throughput_stability_criteria: loads.normal_flights_stability_criteria,
     throughput_instability_criteria: loads.normal_flights_instability_criteria,
     step_completion_criteria: loads.normal_flights_completion_criteria,
+    max_users: 400,
   },
   search_completion_criteria={
     adjacency_user_count: 2,
