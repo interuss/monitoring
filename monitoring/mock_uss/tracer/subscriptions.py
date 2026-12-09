@@ -16,6 +16,7 @@ from monitoring.mock_uss.tracer.log_types import (
     SCDUnsubscribe,
 )
 from monitoring.mock_uss.tracer.observation_areas import ObservationAreaID
+from monitoring.monitorlib.fetch import Query
 from monitoring.monitorlib.geo import get_latlngrect_vertices, make_latlng_rect
 from monitoring.monitorlib.geotemporal import Volume4D
 from monitoring.monitorlib.infrastructure import UTMClientSession
@@ -25,6 +26,11 @@ from monitoring.monitorlib.rid import RIDVersion
 class SubscriptionManagementError(RuntimeError):
     def __init__(self, msg):
         super().__init__(msg)
+
+
+def _error_details(errors: list[str], query: Query) -> str:
+    details = query.failure_details or query.response.get("failure")
+    return f"{', '.join(errors)}: {details}" if details else ", ".join(errors)
 
 
 def subscribe_rid(
@@ -64,7 +70,9 @@ def subscribe_rid(
         )
     )
     if not create_result.success:
-        raise SubscriptionManagementError("Could not create RID Subscription")
+        raise SubscriptionManagementError(
+            f"Could not create RID Subscription -> {_error_details(create_result.errors, create_result.query)}"
+        )
     return subscription_id
 
 
@@ -106,7 +114,7 @@ def subscribe_scd(
     )
     if not create_result.success:
         raise SubscriptionManagementError(
-            f"Could not create new SCD Subscription -> {logfile}"
+            f"Could not create new SCD Subscription -> {logfile}: {_error_details(create_result.errors, create_result)}"
         )
     return subscription_id
 
@@ -124,7 +132,7 @@ def unsubscribe_rid(
             )
         )
         raise SubscriptionManagementError(
-            f"Could not query existing RID Subscription -> {logfile}"
+            f"Could not query existing RID Subscription -> {logfile}: {_error_details(existing_result.errors, existing_result.query)}"
         )
 
     if existing_result.subscription is not None:
@@ -143,7 +151,7 @@ def unsubscribe_rid(
         )
         if not del_result.success:
             raise SubscriptionManagementError(
-                f"Could not delete existing RID Subscription -> {logfile}"
+                f"Could not delete existing RID Subscription -> {logfile}: {_error_details(del_result.errors, del_result.query)}"
             )
 
 
@@ -158,7 +166,7 @@ def unsubscribe_scd(subscription_id: str, scd_client: UTMClientSession) -> None:
             )
         )
         raise SubscriptionManagementError(
-            f"Could not query existing SCD Subscription -> {logfile}"
+            f"Could not query existing SCD Subscription -> {logfile}: {_error_details(get_result.errors, get_result)}"
         )
 
     if get_result.subscription is not None:
@@ -176,5 +184,5 @@ def unsubscribe_scd(subscription_id: str, scd_client: UTMClientSession) -> None:
         )
         if not del_result.success:
             raise SubscriptionManagementError(
-                f"Could not delete existing SCD Subscription -> {logfile}"
+                f"Could not delete existing SCD Subscription -> {logfile}: {_error_details(del_result.errors, del_result)}"
             )

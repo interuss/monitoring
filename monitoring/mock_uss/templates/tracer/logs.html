@@ -31,7 +31,7 @@ function clearAllLogs() {
             if (this.status == 200) {
                 location.reload();
             } else {
-                alert("Error clearing logs (see also network log in debugger):\n" + this.response);
+                showError("Error clearing logs", this.response);
             }
         }
     }

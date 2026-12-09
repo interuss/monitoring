@@ -78,7 +78,7 @@ function createObservationArea() {
             if (this.status == 200) {
                 listObservationAreas();
             } else {
-                alert("Error creating observation area (see also network log in debugger):\n" + this.response);
+                showError("Error creating observation area", this.response);
             }
         }
     }
@@ -115,7 +115,7 @@ function importObservationAreas() {
             if (this.status == 200) {
                 listObservationAreas();
             } else {
-                alert("Error importing observation areas (see also network log in debugger):\n" + this.response);
+                showError("Error importing observation areas", this.response);
             }
         }
     }
@@ -131,7 +131,7 @@ function listObservationAreas() {
             if (this.status == 200) {
                 renderObservationAreaList(JSON.parse(this.response)["areas"]);
             } else {
-                alert("Error listing observation areas (see also network log in debugger):\n" + this.response);
+                showError("Error listing observation areas", this.response);
             }
         }
     }
@@ -208,7 +208,7 @@ function deleteObservationArea(observationAreaID) {
             if (this.status == 200) {
                 listObservationAreas();
             } else {
-                alert("Error deleting observation area " + observationAreaID + " (see also network log in debugger):\n" + this.response);
+                showError("Error deleting observation area " + observationAreaID, this.response);
             }
         }
     }
