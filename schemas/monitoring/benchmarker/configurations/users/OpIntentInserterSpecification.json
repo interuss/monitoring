@@ -1,0 +1,84 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/benchmarker/configurations/users/OpIntentInserterSpecification.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "User creating Accepted operational intent references without subscription and never deleting them.\n\nmonitoring.benchmarker.configurations.users.OpIntentInserterSpecification, as defined in monitoring/benchmarker/configurations/users.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "altitude_base_m": {
+      "description": "Lower altitude (W84, meters) of the first operational intent reference in each S2 cell.",
+      "type": "number"
+    },
+    "altitude_step_m": {
+      "description": "The n-th operational intent reference in an S2 cell occupies [altitude_base_m + n * altitude_step_m, altitude_base_m + (n + 0.5) * altitude_step_m] so that none intersect.",
+      "type": "number"
+    },
+    "dss_pool": {
+      "description": "Benchmark configuration must contain a `resources.astm.f3548.v21.DSSInstanceResource` or `resources.astm.f3548.v21.DSSInstancesResource` resource with each of these names.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "dss_selection_strategy": {
+      "enum": [
+        "First",
+        "Random"
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "duration": {
+      "description": "Duration of each operational intent reference.",
+      "format": "duration",
+      "type": "string"
+    },
+    "footprint_deg": {
+      "description": "Side (degrees) of the square footprint of each operational intent reference, centered on its S2 cell center.",
+      "type": "number"
+    },
+    "max_attempts": {
+      "description": "Maximum number of attempts to insert one operational intent reference before the user fails.",
+      "type": "integer"
+    },
+    "origin": {
+      "$ref": "../../../monitorlib/geo/LatLngPoint.json",
+      "description": "The first S2 cell used is the one containing this point."
+    },
+    "retry_delay": {
+      "description": "Delay before verifying or retrying a failed insertion.",
+      "format": "duration",
+      "type": "string"
+    },
+    "s2_cells": {
+      "description": "Number of consecutive S2 cells (in Hilbert curve order from origin) across which operational intent references are spread round-robin.",
+      "type": "integer"
+    },
+    "s2_level": {
+      "description": "Level of the S2 cells used.",
+      "type": "integer"
+    },
+    "start_after": {
+      "description": "Operational intent references start this long after their creation.",
+      "format": "duration",
+      "type": "string"
+    }
+  },
+  "required": [
+    "altitude_base_m",
+    "altitude_step_m",
+    "dss_pool",
+    "duration",
+    "footprint_deg",
+    "max_attempts",
+    "origin",
+    "retry_delay",
+    "s2_cells",
+    "start_after"
+  ],
+  "type": "object"
+}
