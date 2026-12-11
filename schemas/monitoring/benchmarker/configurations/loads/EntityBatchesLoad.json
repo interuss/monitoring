@@ -1,0 +1,65 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/benchmarker/configurations/loads/EntityBatchesLoad.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Creates exactly batch_size entities per batch with a fixed number of users, then optionally deletes them in batches of the same size.\n\nmonitoring.benchmarker.configurations.loads.EntityBatchesLoad, as defined in monitoring/benchmarker/configurations/loads.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "batch_size": {
+      "type": "integer"
+    },
+    "batches": {
+      "type": "integer"
+    },
+    "cycles": {
+      "description": "Number of times the creation (and deletion, if delete_all) is performed.",
+      "type": "integer"
+    },
+    "delete_all": {
+      "description": "If true, delete all created entities in batches of batch_size after creating them.",
+      "type": "boolean"
+    },
+    "random_seed": {
+      "description": "Seed to use to randomly generate seeds for each user.",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "resource_sampling": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../resource_sampling/ResourceSamplingSpecification.json"
+        }
+      ]
+    },
+    "settle": {
+      "description": "Wait this long after each batch completes before sampling at rest.",
+      "format": "duration",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "user_type": {
+      "description": "Type of the users creating and deleting entities; must support entity batches.",
+      "type": "string"
+    },
+    "users": {
+      "description": "Number of concurrent users.",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "batch_size",
+    "batches",
+    "user_type",
+    "users"
+  ],
+  "type": "object"
+}
