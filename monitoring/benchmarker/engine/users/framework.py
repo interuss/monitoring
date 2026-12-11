@@ -1,4 +1,5 @@
 import asyncio
+import time
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -15,6 +16,7 @@ from monitoring.benchmarker.configurations.users import (
 )
 from monitoring.benchmarker.engine.coordination import Coordinator
 from monitoring.benchmarker.engine.operations import ExecutedOperation
+from monitoring.benchmarker.engine.saturation import record_delay
 from monitoring.monitorlib.errors import stacktrace_string
 from monitoring.monitorlib.fetch import Query
 
@@ -53,7 +55,18 @@ class VirtualUser(ABC):
         self, func: Callable[..., Any], *args: Any, **kwargs: Any
     ) -> Any:
         loop = asyncio.get_running_loop()
-        return await loop.run_in_executor(self.executor, lambda: func(*args, **kwargs))
+        submitted_at = time.monotonic()
+        started_at: list[float] = []
+
+        def call() -> Any:
+            started_at.append(time.monotonic())
+            return func(*args, **kwargs)
+
+        try:
+            return await loop.run_in_executor(self.executor, call)
+        finally:
+            if started_at:
+                record_delay(started_at[0] - submitted_at)
 
     async def sleep_interruptible(
         self, seconds: float, stop_event: asyncio.Event

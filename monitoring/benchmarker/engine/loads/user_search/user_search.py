@@ -108,6 +108,17 @@ async def run_user_search_load(
             if load_stop_event.is_set():
                 break
 
+            if (
+                step_report.termination_reason
+                == StepTerminationReason.BenchmarkerSaturated
+            ):
+                logger.warning(
+                    f"Step {progress.step_index} (load_factor={current_load_factor}) saturated the benchmarker; stopping user search since higher loads would measure the benchmarker rather than the system under test"
+                )
+                progress.update_status_time()
+                load_stop_event.set()
+                break
+
             # Recover from an unstable step by gracefully stopping and cleaning up all its users before proceeding
             if step_report.termination_reason != StepTerminationReason.Completed:
                 await stop_and_cleanup_users(
