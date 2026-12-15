@@ -28,6 +28,7 @@ from monitoring.benchmarker.engine.loads.status import (
     summarize_and_report_step,
 )
 from monitoring.benchmarker.engine.operations import ExecutedOperation
+from monitoring.benchmarker.engine.saturation import SaturationDetector
 from monitoring.benchmarker.engine.users.creation import create_virtual_user
 from monitoring.benchmarker.engine.users.framework import VirtualUser
 from monitoring.benchmarker.reports.report import (
@@ -123,6 +124,7 @@ def spawn_users_to_target(
     executor: ThreadPoolExecutor,
     coordinator: Coordinator,
     record_op: Callable[[ExecutedOperation], None],
+    saturation_detector: SaturationDetector,
     random: Random,
 ) -> None:
     """Spawn additional virtual users until len(active_users) reaches target_load_factor."""
@@ -143,6 +145,7 @@ def spawn_users_to_target(
             executor,
             coordinator,
             record_op,
+            saturation_detector,
             Random(random.randint(0, 1 << 30)),
         )
         user_stop = asyncio.Event()
@@ -210,6 +213,7 @@ async def run_load_step(
     active_users: list[ActiveUser],
     operations: list[ExecutedOperation],
     load_stop_event: asyncio.Event,
+    saturation_detector: SaturationDetector,
 ) -> BenchmarkScenarioStepReport:
     """Monitor throughput stability, instability, and completion criteria for a single load step."""
     step_index = progress.step_index
@@ -222,13 +226,22 @@ async def run_load_step(
     step_ops_start = len(operations)
     progress.step_ops_start = step_ops_start
     stability_ops_start = step_ops_start
+    saturation_detector.reset()
 
     # Wait for throughput to become stable for this step
     stability_time: datetime | None = None
     is_unstable = False
+    is_saturated = False
     step_end_time = datetime.now(UTC)
     while not load_stop_event.is_set():
         now = datetime.now(UTC)
+        if saturation_detector.saturated:
+            logger.warning(
+                f"Step {step_index} (load_factor={current_load_factor}) saturated the benchmarker during throughput stability phase after {(now - step_start_time).total_seconds():.1f}s"
+            )
+            is_saturated = True
+            step_end_time = now
+            break
         if load.throughput_instability_criteria and check_stability_criteria(
             load.throughput_instability_criteria,
             operations,
@@ -275,6 +288,13 @@ async def run_load_step(
         # Wait for step to complete
         while not load_stop_event.is_set():
             now = datetime.now(UTC)
+            if saturation_detector.saturated:
+                logger.warning(
+                    f"Step {step_index} (load_factor={current_load_factor}) saturated the benchmarker during sampling phase after {(now - stability_time).total_seconds():.1f}s"
+                )
+                is_saturated = True
+                step_end_time = now
+                break
             if load.throughput_instability_criteria and check_stability_criteria(
                 load.throughput_instability_criteria,
                 operations,
@@ -320,6 +340,7 @@ async def run_load_step(
         stability_time=stability_time,
         step_end_time=step_end_time,
         is_unstable=is_unstable,
+        is_saturated=is_saturated,
         step_completion_criteria=load.step_completion_criteria,
         operations=operations[step_ops_start:],
         total_tasks=len(active_users),

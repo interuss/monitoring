@@ -61,6 +61,9 @@ class StepTerminationReason(StrEnum):
     Unstable = "Unstable"
     """The step successfully achieved throughput stability, but then became unstable during its sampling phase."""
 
+    BenchmarkerSaturated = "BenchmarkerSaturated"
+    """The benchmarker itself could not keep up with the load, so the step does not measure the system under test."""
+
 
 class BenchmarkScenarioStepReport(ImplicitDict):
     load_factor: float

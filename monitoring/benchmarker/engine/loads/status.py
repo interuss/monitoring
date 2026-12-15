@@ -202,6 +202,7 @@ def summarize_and_report_step(
     stability_time: datetime | None,
     step_end_time: datetime,
     is_unstable: bool,
+    is_saturated: bool,
     step_completion_criteria: StepCompletionCriteria,
     operations: list[ExecutedOperation],
     total_tasks: int,
@@ -254,7 +255,9 @@ def summarize_and_report_step(
         ", ".join(sorted(ops_of_interest)) if ops_of_interest else "all operations"
     )
 
-    if stability_time is None:
+    if is_saturated:
+        termination_reason = StepTerminationReason.BenchmarkerSaturated
+    elif stability_time is None:
         termination_reason = StepTerminationReason.StabilityNotAchieved
     elif is_unstable:
         termination_reason = StepTerminationReason.Unstable

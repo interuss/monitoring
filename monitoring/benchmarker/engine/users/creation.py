@@ -8,6 +8,7 @@ from monitoring.benchmarker.configurations.users import (
 )
 from monitoring.benchmarker.engine.coordination import CoordinationGroupID, Coordinator
 from monitoring.benchmarker.engine.operations import ExecutedOperation
+from monitoring.benchmarker.engine.saturation import SaturationDetector
 from monitoring.benchmarker.engine.users.flight_planner.flight_planner import (
     FlightPlannerUser,
 )
@@ -23,6 +24,7 @@ def create_virtual_user(
     executor: ThreadPoolExecutor,
     coordinator: Coordinator,
     record_operation: Callable[[ExecutedOperation], None],
+    saturation_detector: SaturationDetector,
     random: Random,
 ) -> VirtualUser:
     if user_spec.flight_planner is not None:
@@ -33,6 +35,7 @@ def create_virtual_user(
             executor,
             coordinator,
             record_operation,
+            saturation_detector,
             random,
         )
     elif user_spec.netrid_dp is not None:
@@ -43,6 +46,7 @@ def create_virtual_user(
             executor,
             coordinator,
             record_operation,
+            saturation_detector,
             random,
         )
     else:
