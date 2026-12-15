@@ -36,7 +36,7 @@
 
 ARG BASE_STAGE=base-system
 
-FROM astral/uv:0.13.10-python3.14-trixie-slim@sha256:b093dbbd7963c765325ecdf866d42915f5327e135569f9dae9c77cac63559bf2 AS base-system
+FROM astral/uv:0.13.13-python3.14-trixie-slim@sha256:5a81133c178ad30d16e45cf046d3ae4f28ca050d2858cdee8dd2a7b4cc83024e AS base-system
 # Not -alpine because: https://stackoverflow.com/a/58028091/651139
 
 # Install system tools
