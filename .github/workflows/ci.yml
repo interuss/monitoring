@@ -22,7 +22,7 @@ jobs:
         docker version
         docker compose version
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      uses: actions/checkout@v7.0.1
       with:
         submodules: true
         fetch-tags: true
@@ -30,7 +30,7 @@ jobs:
         filter: tree:0
         persist-credentials: false
     - name: Set up Python
-      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      uses: actions/setup-python@v7.1.0
       with:
         python-version: '3.14'
     - name: Build monitoring images
@@ -45,7 +45,7 @@ jobs:
         cp monitoring/image image-artifact/monitoring/
         cp monitoring/image-dev image-artifact/monitoring/
     - name: Upload monitoring image artifact
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: monitoring-docker-image
         path: image-artifact
@@ -70,7 +70,7 @@ jobs:
         docker version
         docker compose version
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      uses: actions/checkout@v7.0.1
       with:
         submodules: true
         persist-credentials: false
@@ -98,7 +98,7 @@ jobs:
           docker version
           docker compose version
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           submodules: true
           persist-credentials: false
@@ -125,7 +125,7 @@ jobs:
         docker version
         docker compose version
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      uses: actions/checkout@v7.0.1
       with:
         submodules: true
         persist-credentials: false
@@ -133,11 +133,11 @@ jobs:
       uses: $/.github/actions/load-image
     # Run on the host because configuration actions invoke Docker and Docker Compose.
     - name: Set up Python
-      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      uses: actions/setup-python@v7.1.0
       with:
         python-version: '3.14'
     - name: Install uv
-      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      uses: astral-sh/setup-uv@v10.4.2
       with:
         version: '0.13.5'
         enable-cache: true
@@ -157,7 +157,7 @@ jobs:
       run: make clean-locally
     - name: Save benchmarker reports and logs as artifact
       if: always()
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: benchmarker-minimal
         path: |
@@ -473,7 +473,7 @@ jobs:
       group: ${{ github.workflow }}-${{ github.ref }}
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           submodules: true
           path: monitoring
@@ -488,7 +488,7 @@ jobs:
         run: ./monitoring/github_pages/make_site_content.sh
 
       - name: Deploy
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453  # v4.1.0
+        uses: peaceiris/actions-gh-pages@v4.1.0
         if: github.ref == 'refs/heads/main'
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
