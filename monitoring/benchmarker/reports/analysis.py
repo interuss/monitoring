@@ -11,9 +11,11 @@ from monitoring.benchmarker.reports.report import (
     BenchmarkOperation,
     BenchmarkScenarioReport,
     BenchmarkScenarioStepReport,
+    ContainerResourceSample,
     OperationsByOrigin,
     OperationsByOutcome,
     OperationsByType,
+    ResourceSample,
     StepTerminationReason,
 )
 
@@ -333,3 +335,122 @@ class USLFit:
             inlier_mask[inlier_indices[worst_idx]] = False
 
         return USLFit(parameters=params, inlier_mask=inlier_mask.tolist())
+
+
+def _container_samples(
+    report: BenchmarkScenarioReport, container: str
+) -> list[tuple[ResourceSample, ContainerResourceSample]]:
+    return [
+        (s, c)
+        for s in sorted(report.resource_samples or [], key=lambda s: s.time.datetime)
+        for c in s.containers
+        if c.container == container
+    ]
+
+
+def resource_values(
+    report: BenchmarkScenarioReport,
+    container: str,
+    field: str,
+    at_rest: bool | None = None,
+) -> tuple[list[int], list[float]]:
+    """Returns (operations, value of `field`) for each resource sample of `container`."""
+    points = [
+        (s.operations, c[field])
+        for s, c in _container_samples(report, container)
+        if at_rest is None or s.at_rest == at_rest
+    ]
+    return [p[0] for p in points], [p[1] for p in points]
+
+
+def resource_rates(
+    report: BenchmarkScenarioReport, container: str, field: str
+) -> tuple[list[int], list[float]]:
+    """Returns (operations, per-second rate of cumulative `field`) between consecutive resource samples of `container`."""
+    samples = _container_samples(report, container)
+    xs = []
+    ys = []
+    for (s0, c0), (s1, c1) in zip(samples, samples[1:]):
+        dt = (s1.time.datetime - s0.time.datetime).total_seconds()
+        if dt > 0:
+            xs.append(s1.operations)
+            ys.append((c1[field] - c0[field]) / dt)
+    return xs, ys
+
+
+def disk_values(
+    report: BenchmarkScenarioReport, container: str, path: str
+) -> tuple[list[int], list[float]]:
+    """Returns (operations, allocated bytes of `path`) for each resource sample of `container` measuring disk."""
+    points = [
+        (s.operations, c.disk_bytes[path])
+        for s, c in _container_samples(report, container)
+        if c.disk_bytes and path in c.disk_bytes
+    ]
+    return [p[0] for p in points], [p[1] for p in points]
+
+
+def resource_per_stored(
+    report: BenchmarkScenarioReport, container: str, field: str
+) -> tuple[list[int], list[float]]:
+    """Returns (operations, change of `field` divided by change of stored operational intent references) between consecutive at-rest resource samples of `container`."""
+    samples = [(s, c) for s, c in _container_samples(report, container) if s.at_rest]
+    xs = []
+    ys = []
+    for (s0, c0), (s1, c1) in zip(samples, samples[1:]):
+        if s1.stored != s0.stored:
+            xs.append(s1.operations)
+            ys.append((c1[field] - c0[field]) / (s1.stored - s0.stored))
+    return xs, ys
+
+
+def moving_average(values: Sequence[float], window: int) -> list[float]:
+    """Trailing moving average of `values` over `window` values."""
+    return [
+        float(np.mean(values[max(0, i - window + 1) : i + 1]))
+        for i in range(len(values))
+    ]
+
+
+def moving_median(values: Sequence[float], window: int) -> list[float]:
+    """Trailing moving median of `values` over `window` values."""
+    return [
+        float(np.median(values[max(0, i - window + 1) : i + 1]))
+        for i in range(len(values))
+    ]
+
+
+def step_throughputs(
+    report: BenchmarkScenarioReport,
+) -> tuple[list[float], list[float]]:
+    """Returns (load factor at end of step, increase of load factor during the step per second) for each step."""
+    xs = []
+    ys = []
+    previous = 0
+    for step in report.steps:
+        dt = (step.end_time.datetime - step.start_time.datetime).total_seconds()
+        if dt > 0:
+            xs.append(step.load_factor)
+            ys.append((step.load_factor - previous) / dt)
+        previous = step.load_factor
+    return xs, ys
+
+
+def resource_vs_stored(
+    report: BenchmarkScenarioReport, container: str, field: str, increasing: bool
+) -> tuple[list[int], list[float]]:
+    """Returns (stored operational intent references, value of `field`) for at-rest resource samples of `container` where the number stored increased (or decreased) since the previous at-rest sample."""
+    samples = [(s, c) for s, c in _container_samples(report, container) if s.at_rest]
+    xs = []
+    ys = []
+    for (s0, _), (s1, c1) in zip(samples, samples[1:]):
+        if (s1.stored > s0.stored) == increasing and s1.stored != s0.stored:
+            xs.append(s1.stored)
+            ys.append(c1[field])
+    return xs, ys
+
+
+def linear_fit(xs: Sequence[float], ys: Sequence[float]) -> tuple[float, float]:
+    """Returns (slope, intercept) of the least-squares line through the points."""
+    slope, intercept = np.polyfit(xs, ys, 1)
+    return float(slope), float(intercept)

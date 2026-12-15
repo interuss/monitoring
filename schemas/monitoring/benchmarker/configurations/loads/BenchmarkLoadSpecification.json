@@ -7,6 +7,17 @@
       "description": "Path to content that replaces the $ref",
       "type": "string"
     },
+    "entity_batches": {
+      "description": "Load will be provided by creating (and optionally deleting) entities in fixed-size batches.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "EntityBatchesLoad.json"
+        }
+      ]
+    },
     "name": {
       "type": "string"
     },

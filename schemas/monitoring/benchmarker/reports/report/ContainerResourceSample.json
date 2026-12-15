@@ -1,0 +1,62 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/benchmarker/reports/report/ContainerResourceSample.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "monitoring.benchmarker.reports.report.ContainerResourceSample, as defined in monitoring/benchmarker/reports/report.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "container": {
+      "description": "Docker Compose service of the container.",
+      "type": "string"
+    },
+    "cpu_usage_ns": {
+      "description": "Cumulative CPU time consumed by the container.",
+      "type": "integer"
+    },
+    "disk_bytes": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "Allocated disk space per path, when measured.",
+      "properties": {
+        "$ref": {
+          "description": "Path to content that replaces the $ref",
+          "type": "string"
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "io_read_bytes": {
+      "description": "Cumulative bytes read from block devices.",
+      "type": "integer"
+    },
+    "io_write_bytes": {
+      "description": "Cumulative bytes written to block devices.",
+      "type": "integer"
+    },
+    "memory_anon_bytes": {
+      "type": "integer"
+    },
+    "memory_file_bytes": {
+      "type": "integer"
+    },
+    "memory_usage_bytes": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "container",
+    "cpu_usage_ns",
+    "io_read_bytes",
+    "io_write_bytes",
+    "memory_anon_bytes",
+    "memory_file_bytes",
+    "memory_usage_bytes"
+  ],
+  "type": "object"
+}

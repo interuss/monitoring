@@ -1,0 +1,41 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/benchmarker/reports/report/ResourceSample.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "monitoring.benchmarker.reports.report.ResourceSample, as defined in monitoring/benchmarker/reports/report.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "at_rest": {
+      "description": "True if no operation was in progress when this sample was taken.",
+      "type": "boolean"
+    },
+    "containers": {
+      "items": {
+        "$ref": "ContainerResourceSample.json"
+      },
+      "type": "array"
+    },
+    "operations": {
+      "description": "Number of successful operations when this sample was taken.",
+      "type": "integer"
+    },
+    "stored": {
+      "description": "Number of entities stored in the system under test when this sample was taken.",
+      "type": "integer"
+    },
+    "time": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "at_rest",
+    "containers",
+    "operations",
+    "stored",
+    "time"
+  ],
+  "type": "object"
+}

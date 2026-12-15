@@ -5,6 +5,9 @@ from typing import Optional
 
 from implicitdict import ImplicitDict, StringBasedTimeDelta
 
+from monitoring.benchmarker.configurations.resource_sampling import (
+    ResourceSamplingSpecification,
+)
 from monitoring.benchmarker.configurations.users import BenchmarkUserName
 from monitoring.monitorlib.fetch import QueryType
 
@@ -248,6 +251,34 @@ class UserSearchLoad(UserBasedLoad):
     """Seed to use to randomly generate seeds for each user."""
 
 
+class EntityBatchesLoad(ImplicitDict):
+    """Creates exactly batch_size entities per batch with a fixed number of users, then optionally deletes them in batches of the same size."""
+
+    user_type: BenchmarkUserName
+    """Type of the users creating and deleting entities; must support entity batches."""
+
+    users: int
+    """Number of concurrent users."""
+
+    batch_size: int
+
+    batches: int
+
+    delete_all: bool = False
+    """If true, delete all created entities in batches of batch_size after creating them."""
+
+    cycles: int = 1
+    """Number of times the creation (and deletion, if delete_all) is performed."""
+
+    settle: Optional[StringBasedTimeDelta]
+    """Wait this long after each batch completes before sampling at rest."""
+
+    resource_sampling: Optional[ResourceSamplingSpecification]
+
+    random_seed: Optional[int]
+    """Seed to use to randomly generate seeds for each user."""
+
+
 class BenchmarkLoadSpecification(ImplicitDict):
     """Specification of how load will be applied."""
 
@@ -258,3 +289,6 @@ class BenchmarkLoadSpecification(ImplicitDict):
 
     user_search: Optional[UserSearchLoad]
     """Load will be provided by adaptively adjusting the number of virtual users of a particular type/behavior until desired characteristics of the throughput curve are discovered."""
+
+    entity_batches: Optional[EntityBatchesLoad]
+    """Load will be provided by creating (and optionally deleting) entities in fixed-size batches."""

@@ -1,0 +1,47 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/benchmarker/configurations/resource_sampling/ResourceSamplingSpecification.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Sampling of container resources through the Docker Engine API.\n\nmonitoring.benchmarker.configurations.resource_sampling.ResourceSamplingSpecification, as defined in monitoring/benchmarker/configurations/resource_sampling.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "compose_project": {
+      "description": "Docker Compose project of the sampled containers.",
+      "type": "string"
+    },
+    "compose_services": {
+      "description": "Docker Compose services of the sampled containers (exactly one container per service).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "disk_depth": {
+      "description": "Depth of subdirectories of disk_path reported.",
+      "type": "integer"
+    },
+    "disk_path": {
+      "description": "If specified, measure allocated disk space of this path inside each container (`du -k`) when sampling at rest.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "docker_socket": {
+      "type": "string"
+    },
+    "period": {
+      "description": "Sample memory, CPU and I/O this often during the load.",
+      "format": "duration",
+      "type": "string"
+    }
+  },
+  "required": [
+    "compose_project",
+    "compose_services",
+    "period"
+  ],
+  "type": "object"
+}
