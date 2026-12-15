@@ -14,6 +14,7 @@ from monitoring.benchmarker.configurations.users import BenchmarkUserName
 from monitoring.benchmarker.engine.coordination import Coordinator
 from monitoring.benchmarker.engine.loads.criteria import check_stability_criteria
 from monitoring.benchmarker.engine.operations import ExecutedOperation
+from monitoring.benchmarker.engine.saturation import SaturationDetector
 from monitoring.benchmarker.engine.users.framework import VirtualUser
 
 STEP_START = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC)
@@ -53,6 +54,7 @@ def _check(
                 ThreadPoolExecutor(max_workers=1),
                 Coordinator([]),
                 lambda op: None,
+                SaturationDetector(),
             )
             for u in users
         ],

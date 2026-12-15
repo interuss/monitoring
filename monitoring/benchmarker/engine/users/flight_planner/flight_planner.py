@@ -16,6 +16,7 @@ from monitoring.benchmarker.configurations.users import (
 )
 from monitoring.benchmarker.engine.coordination import CoordinationGroupID, Coordinator
 from monitoring.benchmarker.engine.operations import ExecutedOperation
+from monitoring.benchmarker.engine.saturation import SaturationDetector
 from monitoring.benchmarker.engine.users.flight_planner.astm_net_rid import (
     ASTMNetRIDHandler,
 )
@@ -59,10 +60,16 @@ class FlightPlannerUser(VirtualUser):
         executor: ThreadPoolExecutor,
         coordinator: Coordinator,
         record_operation: Callable[[ExecutedOperation], None],
+        saturation_detector: SaturationDetector,
         random: Random,
     ):
         super().__init__(
-            user_id, user_spec.name, executor, coordinator, record_operation
+            user_id,
+            user_spec.name,
+            executor,
+            coordinator,
+            record_operation,
+            saturation_detector,
         )
         if not user_spec.flight_planner:
             raise ValueError(
@@ -138,6 +145,9 @@ class FlightPlannerUser(VirtualUser):
                 if stop_event.is_set():
                     heapq.heappush(action_queue, next_action)
                     break
+            self.saturation_detector.record_delay(
+                (datetime.now(UTC) - next_action.timestamp).total_seconds()
+            )
 
             # Perform the action
             new_actions = await next_action.start()
