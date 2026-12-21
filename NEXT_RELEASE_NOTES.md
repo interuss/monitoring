@@ -33,7 +33,7 @@ The release notes should contain at least the following sections:
 
 --------------------------------------------------------------------------------------------------------------------
 
-# Release Notes for v0.40.1
+# Release Notes for v0.41.1
 
 ## Mandatory migration tasks
 
