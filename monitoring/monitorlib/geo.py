@@ -72,6 +72,9 @@ class LatLngPoint(ImplicitDict):
     def to_flight_planning_api(self) -> fp_api.LatLngPoint:
         return fp_api.LatLngPoint(lat=self.lat, lng=self.lng)
 
+    def to_geospatial_map_api(self) -> geospatial_map_api.LatLngPoint:
+        return geospatial_map_api.LatLngPoint(lat=self.lat, lng=self.lng)
+
     @staticmethod
     def from_s2(p: s2sphere.LatLng) -> LatLngPoint:
         return LatLngPoint(lat=p.lat().degrees, lng=p.lng().degrees)
@@ -232,6 +235,13 @@ class Altitude(ImplicitDict):
             value=self.units.in_meters(self.value),
             reference=fp_api.AltitudeReference(self.reference),
             units=fp_api.AltitudeUnits.M,
+        )
+
+    def to_geospatial_map_api(self) -> geospatial_map_api.Altitude:
+        return geospatial_map_api.Altitude(
+            value=self.units.in_meters(self.value),
+            reference=geospatial_map_api.AltitudeReference(self.reference),
+            units=geospatial_map_api.AltitudeUnits.M,
         )
 
     def to_w84_m(self) -> float:
