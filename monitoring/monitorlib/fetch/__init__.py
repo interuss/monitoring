@@ -386,6 +386,21 @@ class QueryType(StrEnum):
     )
 
     # InterUSS automated testing geospatial_map interface
+    InterUSSGeospatialMapV1GetStatus = (
+        "interuss.automated_testing.geospatial_map.v1.GetStatus"
+    )
+    InterUSSGeospatialMapV1ListGeospatialDataSources = (
+        "interuss.automated_testing.geospatial_map.v1.ListGeospatialDataSources"
+    )
+    InterUSSGeospatialMapV1PutGeospatialDataSource = (
+        "interuss.automated_testing.geospatial_map.v1.PutGeospatialDataSource"
+    )
+    InterUSSGeospatialMapV1GetGeospatialDataSourceStatus = (
+        "interuss.automated_testing.geospatial_map.v1.GetGeospatialDataSourceStatus"
+    )
+    InterUSSGeospatialMapV1DeleteGeospatialDataSource = (
+        "interuss.automated_testing.geospatial_map.v1.DeleteGeospatialDataSource"
+    )
     InterUSSGeospatialMapV1QueryGeospatialMap = (
         "interuss.automated_testing.geospatial_map.v1.QueryGeospatialMap"
     )

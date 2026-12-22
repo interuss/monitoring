@@ -67,6 +67,7 @@ class GeospatialInfoProviderResource(Resource[GeospatialInfoProviderSpecificatio
         if specification.geospatial_info_provider.geospatial_map_v1_base_url:
             auth_adapter.assert_scopes_available(
                 scopes_required={
+                    ScopeGeospatialMap.DirectAutomatedTest: "act as test director to manage geospatial data sources and check interface readiness on USSs under test",
                     ScopeGeospatialMap.Query: "query geospatial map features from USSs under test",
                 },
                 consumer_name=f"{self.__class__.__name__} using geospatial_map v1 API",
