@@ -2,7 +2,7 @@
 #
 # `docker build` should be run from this folder
 
-FROM astral/uv:0.13.15-python3.14-alpine@sha256:939f6e694d1d2e8c753d0b141c360aa626ebff2d1de977479b4648a0fec1dca7
+FROM astral/uv:0.13.17-python3.14-alpine@sha256:cab54a0cebc90093b3b67c42a78b95f5ac1cc66432f1be96a59ae749029d6463
 
 ADD . /app
 WORKDIR /app
