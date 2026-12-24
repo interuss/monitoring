@@ -237,15 +237,15 @@ def _indent_headings(elements: Sequence[marko.element.Element], levels: int) -> 
     for element in elements:
         if isinstance(element, marko.block.Heading):
             element.level = min(element.level + levels, 6)
-        if hasattr(element, "children") and element.children:  # pyright: ignore[reportAttributeAccessIssue]
-            _indent_headings(element.children, levels)  # pyright: ignore[reportAttributeAccessIssue]
+        if hasattr(element, "children") and element.children:
+            _indent_headings(element.children, levels)  # ty: ignore[invalid-argument-type]
 
 
 def _inflate_fragments(parent: marko.element.Element, origin_filename: str) -> None:
-    if hasattr(parent, "children") and parent.children:  # pyright: ignore[reportAttributeAccessIssue]
+    if hasattr(parent, "children") and parent.children:
         c = 0
-        while c < len(parent.children):  # pyright: ignore[reportAttributeAccessIssue]
-            child = parent.children[c]  # pyright: ignore[reportAttributeAccessIssue]
+        while c < len(parent.children):  # ty: ignore[invalid-argument-type]
+            child = parent.children[c]  # ty: ignore[not-subscriptable]
             if (
                 isinstance(child, marko.block.Heading)
                 and hasattr(child, "children")
@@ -260,12 +260,12 @@ def _inflate_fragments(parent: marko.element.Element, origin_filename: str) -> N
                 doc = _get_test_step_fragment(absolute_path, child.level)
                 _update_links(doc, absolute_path)
                 _strip_link(child)
-                parent.children = (  # pyright: ignore[reportAttributeAccessIssue]
-                    parent.children[0 : c + 1] + doc.children + parent.children[c + 1 :]  # pyright: ignore[reportAttributeAccessIssue]
+                parent.children = (  # ty: ignore[invalid-assignment]
+                    parent.children[0 : c + 1] + doc.children + parent.children[c + 1 :]  # ty: ignore[not-subscriptable]
                 )
                 c += len(doc.children)
             elif isinstance(child, marko.element.Element):
-                _inflate_fragments(parent.children[c], origin_filename)  # pyright: ignore[reportAttributeAccessIssue]
+                _inflate_fragments(parent.children[c], origin_filename)  # ty: ignore[not-subscriptable]
                 c += 1
             else:
                 c += 1
@@ -286,14 +286,14 @@ def _add_resource_origins(doc: marko.block.Document, scenario: TestedScenario) -
             note = marko.parse(
                 """&empty; _This resource was not applicable to this test run and was therefore not provided._\n\n"""
             )
-            doc.children = doc.children[0:c] + note.children + doc.children[c:]  # pyright: ignore[reportAttributeAccessIssue,reportOperatorIssue]
+            doc.children = doc.children[0:c] + note.children + doc.children[c:]  # ty: ignore[unsupported-operator]
             c += len(note.children)
             return
         # Insert resource origin information
         origin = marko.parse(
             f"\n\n&#x2705; Provided by {scenario.resource_origins[current_resource]}.\n"
         )
-        doc.children = doc.children[0:c] + origin.children + doc.children[c:]  # pyright: ignore[reportOperatorIssue]
+        doc.children = doc.children[0:c] + origin.children + doc.children[c:]  # ty: ignore[unsupported-operator]
         c += len(origin.children)
 
     while c < len(doc.children):
@@ -327,11 +327,11 @@ def _add_resource_origins(doc: marko.block.Document, scenario: TestedScenario) -
 
 
 def _strip_link(element: marko.element.Element) -> None:
-    if hasattr(element, "children") and element.children:  # pyright: ignore[reportAttributeAccessIssue]
-        for c in range(len(element.children)):  # pyright: ignore[reportAttributeAccessIssue]
-            child = element.children[c]  # pyright: ignore[reportAttributeAccessIssue]
+    if hasattr(element, "children") and element.children:
+        for c in range(len(element.children)):  # ty: ignore[invalid-argument-type]
+            child = element.children[c]  # ty: ignore[not-subscriptable]
             if isinstance(child, marko.block.inline.Link):
-                element.children[c] = child.children[0]  # pyright: ignore[reportAttributeAccessIssue]
+                element.children[c] = child.children[0]  # ty: ignore[invalid-assignment]
             elif isinstance(child, marko.element.Element):
                 _strip_link(child)
 
@@ -372,7 +372,7 @@ def _add_context_to_scenario(
                     """&empty; _This test case was not applicable to this test run and is therefore not statused._\n\n"""
                 )
                 doc.children = (
-                    doc.children[0 : test_case_i0 + 1]  # pyright: ignore[reportAttributeAccessIssue,reportOperatorIssue]
+                    doc.children[0 : test_case_i0 + 1]  # ty: ignore[unsupported-operator]
                     + note.children
                     + doc.children[test_case_i0 + 1 :]
                 )
@@ -444,7 +444,7 @@ def _add_context_to_case(
                 )
                 dc = len(note.children)
                 doc.children = (
-                    doc.children[0 : test_step_i0 + 1]  # pyright: ignore[reportOperatorIssue]
+                    doc.children[0 : test_step_i0 + 1]  # ty: ignore[unsupported-operator]
                     + note.children
                     + doc.children[test_step_i0 + 1 :]
                 )
@@ -553,7 +553,7 @@ def _add_context_to_check(
         additions = marko.parse(
             """&empty; _This check was not applicable to this test run and is therefore not statused._\n\n"""
         )
-    doc.children = doc.children[0:i1] + additions.children + doc.children[i1:]  # pyright: ignore[reportOperatorIssue]
+    doc.children = doc.children[0:i1] + additions.children + doc.children[i1:]  # ty: ignore[unsupported-operator]
     return len(additions.children)
 
 
@@ -572,8 +572,8 @@ def _update_links(element: marko.element.Element, origin_filename: str) -> None:
                 url = url.replace("/github.com/", "/raw.githubusercontent.com/")
                 url = url.replace("/blob/", "/")
             element.dest = url
-    if hasattr(element, "children") and element.children:  # pyright: ignore[reportAttributeAccessIssue]
-        for child in element.children:  # pyright: ignore[reportAttributeAccessIssue]
+    if hasattr(element, "children") and element.children:
+        for child in element.children:  # ty: ignore[not-iterable]
             if isinstance(child, marko.element.Element):
                 _update_links(child, origin_filename)
 
@@ -613,4 +613,4 @@ def _add_section_numbers(elements: Sequence[marko.element.Element]) -> None:
             else:
                 element.children = [
                     marko.block.inline.RawText(section_number)
-                ] + element.children  # pyright: ignore[reportOperatorIssue]
+                ] + element.children  # ty: ignore[unsupported-operator]
