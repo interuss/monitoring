@@ -29,6 +29,7 @@ from monitoring.uss_qualifier.reports.report import (
     Note,
     ParticipantID,
     PassedCheck,
+    SkippedCheck,
     TestCaseReport,
     TestScenarioReport,
     TestStepReport,
@@ -208,6 +209,18 @@ class PendingCheck:
 
     def skip(self) -> None:
         self._outcome_recorded = True
+        skipped_checks = self._step_report.skipped_checks
+        if skipped_checks is None:
+            skipped_checks = []
+            self._step_report.skipped_checks = skipped_checks
+        skipped_checks.append(
+            SkippedCheck(
+                name=self._documentation.name,
+                timestamp=StringBasedDateTime(arrow.utcnow()),
+                participants=self._participants,
+                requirements=self._documentation.applicable_requirements,
+            )
+        )
 
     def describe(self) -> str:
         doc = self._documentation
