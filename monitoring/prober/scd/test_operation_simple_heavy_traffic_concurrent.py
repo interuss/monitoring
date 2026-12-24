@@ -13,7 +13,6 @@
 
 import asyncio
 import datetime
-import inspect
 import json
 
 import pytest
@@ -326,7 +325,7 @@ def test_create_ops_concurrent(
         ovn_map[op_id] = op["ovn"]
     assert len(ovn_map) == len(OP_TYPES)
     print(
-        f"\n{inspect.stack()[0][3]} time_taken: {datetime.datetime.now(datetime.UTC) - start_time}"
+        f"\ntest_create_ops_concurrent time_taken: {datetime.datetime.now(datetime.UTC) - start_time}"
     )
 
 
@@ -366,7 +365,7 @@ def test_get_ops_by_ids_concurrent(
         assert op["uss_base_url"] == BASE_URL
         assert op["version"] == 1
     print(
-        f"\n{inspect.stack()[0][3]} time_taken: {datetime.datetime.now(datetime.UTC) - start_time}"
+        f"\ntest_get_ops_by_ids_concurrent time_taken: {datetime.datetime.now(datetime.UTC) - start_time}"
     )
 
 
@@ -409,7 +408,7 @@ def test_get_ops_by_search_concurrent(
 
     assert len(_intersection(map(ids, OP_TYPES), total_found_ids)) == len(OP_TYPES)
     print(
-        f"\n{inspect.stack()[0][3]} time_taken: {datetime.datetime.now(datetime.UTC) - start_time}"
+        f"\ntest_get_ops_by_search_concurrent time_taken: {datetime.datetime.now(datetime.UTC) - start_time}"
     )
 
 
@@ -451,7 +450,7 @@ def test_mutate_ops_concurrent(
         )
     )
     print(
-        f"\n{inspect.stack()[0][3]} time_taken: {datetime.datetime.now(datetime.UTC) - start_time}"
+        f"\ntest_mutate_ops_concurrent time_taken: {datetime.datetime.now(datetime.UTC) - start_time}"
     )
     for req_map, resp in zip(op_req_map.items(), results):
         op_id = req_map[0]
@@ -519,7 +518,7 @@ def test_delete_op_concurrent(ids, scd_api, scd_session_async, heavy_traffic_sem
     for resp in op_resp_map.values():
         assert resp["status_code"] == 200, resp["content"]
     print(
-        f"\n{inspect.stack()[0][3]} time_taken: {datetime.datetime.now(datetime.UTC) - start_time}"
+        f"\ntest_delete_op_concurrent time_taken: {datetime.datetime.now(datetime.UTC) - start_time}"
     )
 
 
