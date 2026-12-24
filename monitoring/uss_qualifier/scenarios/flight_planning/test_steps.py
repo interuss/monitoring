@@ -1,4 +1,4 @@
-import inspect
+import sys
 from collections.abc import Iterable
 
 import arrow
@@ -43,7 +43,7 @@ def expect_flight_intent_state(
     scenario: TestScenario,
 ) -> None:
     """Confirm that provided flight intent test data has the expected state or raise a ValueError."""
-    function_name = str(inspect.stack()[1][3])
+    function_name = sys._getframe(1).f_code.co_name
     test_step = scenario.current_step_name()
     if flight_intent.basic_information.usage_state != expected_usage_state:
         raise ValueError(

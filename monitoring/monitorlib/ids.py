@@ -1,7 +1,7 @@
 import hashlib
-import inspect
 import math
 import os
+import sys
 import uuid
 from dataclasses import dataclass
 
@@ -146,7 +146,7 @@ def register_resource_type(code: int, description: str) -> ResourceType:
     Returns:
       ResourceType that can be used to create an ID with <IDFactory>.make_id.
     """
-    test_filename = inspect.stack()[1].filename
+    test_filename = sys._getframe(1).f_code.co_filename
     this_folder = os.path.dirname(os.path.abspath(__file__))
     test = os.path.relpath(test_filename, this_folder)
     full_description = f"{test}: {description}"
