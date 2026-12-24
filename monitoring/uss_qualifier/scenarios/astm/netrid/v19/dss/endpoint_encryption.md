@@ -32,3 +32,9 @@ Attempts the operation `GetIdentificationServiceArea` on the DSS through HTTPS w
 #### 🛑 HTTPS GET succeeds check
 If the DSS instance does not serve the request through encrypted HTTPS, or redirects it to HTTP, it is in violation of **[astm.f3411.v19.DSS0020](../../../../../requirements/astm/f3411/v19.md)**.
 Only the last request after all redirections are followed is considered.
+
+### Attempt TLS handshake with weak cipher suites test step
+Attempts a TLS handshake with the DSS offering only cipher suites with an encryption strength below 128 bits (NULL, export, DES and 3DES).
+
+#### ⚠️ Cipher suites weaker than 128 bits are rejected check
+If the DSS instance cannot be reached, or accepts one of the offered cipher suites, it is in violation of **[astm.f3411.v19.DSS0020](../../../../../requirements/astm/f3411/v19.md)**.
