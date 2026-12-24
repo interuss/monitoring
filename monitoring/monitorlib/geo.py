@@ -945,7 +945,7 @@ def egm2008_geoid_offset(p: s2sphere.LatLng) -> float:
     Returns: Meters above WGS84 ellipsoid of the EGM2008 geoid at p.
     """
 
-    if not pyproj.network.is_network_enabled():  # pyright:ignore[reportAttributeAccessIssue]
+    if not pyproj.network.is_network_enabled():  # ty: ignore[possibly-missing-submodule]
         raise Exception("""
 To enable EGM2008 conversions, you must allow pyproj to download files to do the conversion. For that, please set PROJ_NETWORK=TRUE in your environment variables.
 
