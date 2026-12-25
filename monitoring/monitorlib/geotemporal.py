@@ -134,6 +134,8 @@ class Volume4D(ImplicitDict):
     def is_equivalent(
         self,
         other: Volume4D,
+        *,
+        time_tolerance: timedelta = TIME_TOLERANCE,
     ) -> bool:
         if not self.volume.is_equivalent(other.volume):
             return False
@@ -143,14 +145,14 @@ class Volume4D(ImplicitDict):
         if self.time_start and other.time_start:
             if (
                 abs(self.time_start.datetime - other.time_start.datetime)
-                > TIME_TOLERANCE
+                > time_tolerance
             ):
                 return False
 
         if (self.time_end is None) != (other.time_end is None):
             return False
         if self.time_end and other.time_end:
-            if abs(self.time_end.datetime - other.time_end.datetime) > TIME_TOLERANCE:
+            if abs(self.time_end.datetime - other.time_end.datetime) > time_tolerance:
                 return False
 
         return True
@@ -325,6 +327,8 @@ class Volume4DCollection(list[Volume4D]):
     def is_equivalent(
         self,
         other: Volume4DCollection,
+        *,
+        time_tolerance: timedelta = TIME_TOLERANCE,
     ) -> bool:
         if len(self) != len(other):
             return False
@@ -334,7 +338,7 @@ class Volume4DCollection(list[Volume4D]):
         for vol in self:
             found = False
             for i, other_vol in enumerate(other_copy):
-                if vol.is_equivalent(other_vol):
+                if vol.is_equivalent(other_vol, time_tolerance=time_tolerance):
                     other_copy.pop(i)
                     found = True
                     break

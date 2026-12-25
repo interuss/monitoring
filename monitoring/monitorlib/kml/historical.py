@@ -99,10 +99,9 @@ def render_historical_volumes_collections(
     historical_volume_collections: list[HistoricalVolumesCollection],
 ) -> str:
     """Render historical volume collections into KML text."""
-    historical_volume_collections.sort(key=lambda hv: hv.active_at)
 
     top_folder: dict[VolumeType, VolumesFolder] = {}
-    for hvc in historical_volume_collections:
+    for hvc in sorted(historical_volume_collections, key=lambda hv: hv.active_at):
         if hvc.type not in top_folder:
             top_folder[hvc.type] = VolumesFolder(name=hvc.type, volumes=[], children=[])
         type_folder = top_folder[hvc.type]
@@ -137,6 +136,8 @@ def render_historical_volumes_collections(
             if v.time_end and v.time_end.datetime <= hvc.active_at:
                 # This volume ended before the collection was declared, so it never actually existed
                 continue
+            # Rendering clips the time bounds as later versions become active.
+            v = Volume4D(v)
             if v.time_start and v.time_start.datetime < hvc.active_at:
                 # Volume is declared in the past, but it's only visible starting now
                 v.time_start = t_hvc

@@ -1,11 +1,18 @@
 import base64
 import json
+from datetime import datetime
 
+import pytest
 from implicitdict import ImplicitDict
+from loguru import logger
 from lxml import etree
 from uas_standards.astm.f3548.v21.api import USSLogSet
 
-from monitoring.monitorlib.kml.usslogset import render_usslogsets_kml
+from monitoring.monitorlib.kml.historical import render_historical_volumes_collections
+from monitoring.monitorlib.kml.usslogset import (
+    collect_usslogsets_historical_volumes,
+    render_usslogsets_kml,
+)
 
 DSS = "https://dss.example.com/dss/v1"
 USS1 = "https://uss1.example.com"
@@ -88,18 +95,24 @@ def _folder_names(element) -> list[str]:
     ]
 
 
+# This test is AI-generated and has not been closely inspected by a human.
 def test_render_usslogsets_kml():
+    extent = _volume()
+    extent["volume"]["outline_polygon"]["vertices"].append({"lat": 0.01, "lng": 0})
     create = _record(
         "PUT",
         f"{DSS}/operational_intent_references/oi1",
         T0,
         request_body={
-            "extents": [_volume()],
+            "extents": [extent],
             "state": "Accepted",
             "uss_base_url": USS1,
         },
         response_body={"operational_intent_reference": _ref(1, "ovn1", "Accepted")},
     )
+    dss_response_time = "2026-01-01T00:01:00Z"
+    create["response_time"] = _time(dss_response_time)
+    detail_time = "2026-01-01T00:02:00Z"
     notification = {
         "operational_intent_id": "oi1",
         "operational_intent": {
@@ -109,12 +122,15 @@ def test_render_usslogsets_kml():
         "subscriptions": [],
     }
     notify_client = _record(
-        "POST", f"{USS2}/uss/v1/operational_intents", T0, request_body=notification
+        "POST",
+        f"{USS2}/uss/v1/operational_intents",
+        detail_time,
+        request_body=notification,
     )
     notify_server = _record(
         "POST",
         f"{USS2}/uss/v1/operational_intents",
-        T0,
+        detail_time,
         request_body=notification,
         role="Server",
     )
@@ -141,7 +157,20 @@ def test_render_usslogsets_kml():
     )
     uss2 = ImplicitDict.parse({"messages": [notify_server]}, USSLogSet)
 
-    root = etree.fromstring(render_usslogsets_kml([uss1, uss2]).encode("utf-8"))
+    history = collect_usslogsets_historical_volumes([uss1, uss2])
+    assert len(history) == 3
+    assert history[0].active_at == datetime.fromisoformat(dss_response_time)
+    volume = history[0].volumes[0]
+    polygon = volume.volume.outline_polygon
+    assert polygon is not None
+    assert len(polygon.vertices) == 3
+    kml_text = render_usslogsets_kml([uss1, uss2])
+    assert render_historical_volumes_collections(history) == kml_text
+    assert volume.time_start is not None
+    assert volume.time_end is not None
+    assert volume.time_start.datetime == datetime.fromisoformat(T0)
+    assert volume.time_end.datetime == datetime.fromisoformat(T_END)
+    root = etree.fromstring(kml_text.encode("utf-8"))
     doc = root.find("kml:Document", KML_NS)
     assert doc is not None
     assert _folder_names(doc) == ["OperationalIntent"]
@@ -150,5 +179,86 @@ def test_render_usslogsets_kml():
     assert _folder_names(oi_folder) == ["uss1 oi1"]
     assert _folder_names(oi_folder.find("kml:Folder", KML_NS)) == [
         "v1 (ovn1)",
-        "v2 (ovn2)",
+        "v2 (ovn2) (DSS reference)",
     ]
+
+
+# This test is AI-generated and has not been closely inspected by a human.
+@pytest.mark.parametrize(
+    ("shifted_end", "shifted_altitude", "inconsistent"),
+    [
+        ("2026-01-01T01:00:00.000999Z", 100.009, False),
+        ("2026-01-01T01:00:00.001Z", 100, True),
+        (T_END, 100.011, True),
+    ],
+)
+def test_collect_conflicting_operational_intent_details(
+    shifted_end: str, shifted_altitude: float, inconsistent: bool
+):
+    ref = _ref(1, "ovn1", "Accepted")
+    dss = _record(
+        "PUT",
+        f"{DSS}/operational_intent_references/oi1",
+        T0,
+        request_body={
+            "extents": [_volume()],
+            "state": "Accepted",
+            "uss_base_url": USS1,
+        },
+        response_body={"operational_intent_reference": ref},
+    )
+    notify = _record(
+        "POST",
+        f"{USS2}/uss/v1/operational_intents",
+        T1,
+        request_body={
+            "operational_intent_id": "oi1",
+            "operational_intent": {
+                "reference": ref,
+                "details": {"volumes": [_volume()]},
+            },
+            "subscriptions": [],
+        },
+    )
+    retrieved_volume = _volume()
+    retrieved_volume["volume"]["altitude_upper"]["value"] = shifted_altitude
+    retrieved_volume["time_end"] = _time(shifted_end)
+    get = _record(
+        "GET",
+        f"{USS1}/uss/v1/operational_intents/oi1",
+        T2,
+        response_body={
+            "operational_intent": {
+                "reference": ref,
+                "details": {"off_nominal_volumes": [retrieved_volume]},
+            }
+        },
+    )
+    logs = ImplicitDict.parse({"messages": [get, notify, dss]}, USSLogSet)
+    warnings = []
+    sink = logger.add(warnings.append, level="WARNING")
+    try:
+        history = collect_usslogsets_historical_volumes([logs])
+    finally:
+        logger.remove(sink)
+    if inconsistent:
+        assert len(warnings) == 1
+        assert (
+            "Inconsistent operational intent details for uss1 oi1 v1 (ovn1)"
+            in warnings[0]
+        )
+        assert [hvc.version for hvc in history] == [
+            "v1 (ovn1) (DSS)",
+            "v1 (ovn1) (uss1 POST 2026-01-01T00:10:00+00:00)",
+            "v1 (ovn1) (uss1.example.com GET 2026-01-01T00:20:00+00:00)",
+        ]
+        assert [hvc.active_at for hvc in history] == [
+            datetime.fromisoformat(t) for t in (T0, T1, T2)
+        ]
+        time_end = history[-1].volumes[0].time_end
+        assert time_end is not None
+        assert time_end.datetime == datetime.fromisoformat(shifted_end)
+    else:
+        assert not warnings
+        assert [hvc.version for hvc in history] == ["v1 (ovn1)"]
+        assert history[0].active_at == datetime.fromisoformat(T0)
