@@ -11,6 +11,9 @@ import requests
 class Authorization(NamedTuple):
     client_id: str
     scopes: list[str]
+    issuer: str | None = None
+    subject: str | None = None
+    has_expiration: bool = False
 
 
 class InvalidScopeError(Exception):
@@ -113,7 +116,13 @@ def requires_scope_decorator(public_key: str, audience: str):
                         raise InvalidAccessTokenError(
                             f"Unexpected InvalidTokenError: {str(e)}"
                         )
-                    flask.request.jwt = Authorization(client_id, provided_scopes)
+                    flask.request.jwt = Authorization(
+                        client_id,
+                        provided_scopes,
+                        r.get("iss"),
+                        r.get("sub"),
+                        "exp" in r,
+                    )
 
                 return fn(*args, **kwargs)
 
