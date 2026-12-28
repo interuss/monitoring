@@ -2,7 +2,9 @@ import base64
 import json
 import re
 from collections.abc import Callable
-from datetime import datetime
+from dataclasses import replace
+from datetime import datetime, timedelta
+from itertools import combinations
 from urllib.parse import urlparse
 
 from implicitdict import ImplicitDict
@@ -222,13 +224,57 @@ def _operation_of(record: ExchangeRecord) -> OperationID | None:
     return None
 
 
-def render_usslogsets_kml(log_sets: list[USSLogSet]) -> str:
-    """Render the operational intents and constraints of ASTM F3548-21 USSLogSets into a single KML."""
+def _resolve_operational_intent_version(
+    observations: list[tuple[ExchangeRecord, HistoricalVolumesCollection]],
+) -> list[HistoricalVolumesCollection]:
+    observations.sort(key=lambda observation: observation[1].active_at)
+    earliest = observations[0][1]
+    details = [
+        (r, hvc) for r, hvc in observations if r.method.upper() in {"GET", "POST"}
+    ]
+    dss = next((hvc for r, hvc in observations if r.method.upper() == "PUT"), None)
+
+    if not details:
+        return [replace(earliest, version=f"{earliest.version} (DSS reference)")]
+
+    # Datetime resolution is one microsecond. A difference of 1 ms is inconsistent.
+    time_tolerance = timedelta(microseconds=999)
+    if all(
+        a.volumes == b.volumes
+        or a.volumes.is_equivalent(b.volumes, time_tolerance=time_tolerance)
+        for (_, a), (_, b) in combinations(details, 2)
+    ):
+        return [replace(details[0][1], active_at=earliest.active_at)]
+
+    logger.warning(
+        f"Inconsistent operational intent details for {earliest.name} {earliest.version}"
+    )
+    versions = []
+    if dss is not None:
+        versions.append(replace(dss, version=f"{dss.version} (DSS)"))
+    for record, hvc in details:
+        method = record.method.upper()
+        # GET details come from the responding USS. POST details come from the sender.
+        source = urlparse(record.url).netloc if method == "GET" else _manager_of(record)
+        if not source or source == "[Unknown manager]":
+            source = hvc.name.rsplit(" ", 1)[0]
+        suffix = f"{source} {method} {hvc.active_at.isoformat()}"
+        versions.append(replace(hvc, version=f"{hvc.version} ({suffix})"))
+    return versions
+
+
+def collect_usslogsets_historical_volumes(
+    log_sets: list[USSLogSet],
+) -> list[HistoricalVolumesCollection]:
+    """Collect the operational intent and constraint volume history from USSLogSets."""
     records = [record for log_set in log_sets for record in log_set.messages or []]
     records.sort(key=lambda r: r.request_time.value.datetime)
 
     historical_volume_collections: list[HistoricalVolumesCollection] = []
-    seen: set[tuple[str, str]] = set()
+    operational_intents: dict[
+        tuple[str, str], list[tuple[ExchangeRecord, HistoricalVolumesCollection]]
+    ] = {}
+    seen: set[tuple[VolumeType, str, str]] = set()
     for record in records:
         op_id = _operation_of(record)
         if op_id is None:
@@ -248,9 +294,26 @@ def render_usslogsets_kml(log_sets: list[USSLogSet]) -> str:
                 f"Skipping {record.method} {record.url} at {record.request_time.value}: {e}"
             )
             continue
-        if (hvc.name, hvc.version) in seen:
+        if hvc.type == VolumeType.OperationalIntent and hvc.version != "[deleted]":
+            operational_intents.setdefault((hvc.name, hvc.version), []).append(
+                (record, hvc)
+            )
             continue
-        seen.add((hvc.name, hvc.version))
+        key = hvc.type, hvc.name, hvc.version
+        if key in seen:
+            continue
+        seen.add(key)
         historical_volume_collections.append(hvc)
 
-    return render_historical_volumes_collections(historical_volume_collections)
+    for observations in operational_intents.values():
+        historical_volume_collections.extend(
+            _resolve_operational_intent_version(observations)
+        )
+    return sorted(historical_volume_collections, key=lambda hvc: hvc.active_at)
+
+
+def render_usslogsets_kml(log_sets: list[USSLogSet]) -> str:
+    """Render the operational intents and constraints of ASTM F3548-21 USSLogSets into a single KML."""
+    return render_historical_volumes_collections(
+        collect_usslogsets_historical_volumes(log_sets)
+    )
