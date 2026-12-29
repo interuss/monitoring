@@ -1,4 +1,3 @@
-import sys
 from collections.abc import Iterable
 
 import arrow
@@ -24,6 +23,7 @@ from monitoring.monitorlib.clients.flight_planning.planning import (
 from monitoring.monitorlib.dicts import JSONPath
 from monitoring.monitorlib.fetch import Query, QueryError
 from monitoring.monitorlib.geotemporal import end_time_of
+from monitoring.monitorlib.inspection import calling_function_name
 from monitoring.uss_qualifier.scenarios.flight_planning.injection_evaluation import (
     require_compatible_values,
     times_not_later_than_specified_or_now,
@@ -43,7 +43,7 @@ def expect_flight_intent_state(
     scenario: TestScenario,
 ) -> None:
     """Confirm that provided flight intent test data has the expected state or raise a ValueError."""
-    function_name = sys._getframe(1).f_code.co_name
+    function_name = calling_function_name(1)
     test_step = scenario.current_step_name()
     if flight_intent.basic_information.usage_state != expected_usage_state:
         raise ValueError(

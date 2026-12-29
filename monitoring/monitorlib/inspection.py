@@ -189,8 +189,20 @@ def fullname(class_type: type) -> str:
         return str(class_type)
 
 
+def calling_frame(levels: int = 0) -> types.FrameType:
+    """Return the frame of the function calling this one, or of its ancestor `levels` above."""
+    frame = inspect.currentframe()
+    for _ in range(levels + 1):
+        if frame is None:
+            break
+        frame = frame.f_back
+    if frame is None:
+        raise RuntimeError(f"No calling frame available {levels} levels above")
+    return frame
+
+
 def calling_function_name(levels: int = 0) -> str:
-    return inspect.stack()[levels + 1].function
+    return calling_frame(levels + 1).f_code.co_name
 
 
 class AttributeValuePair(ImplicitDict):
