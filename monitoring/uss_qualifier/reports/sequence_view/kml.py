@@ -36,7 +36,7 @@ from monitoring.uss_qualifier.reports.sequence_view.summary_types import TestedS
 class QueryKMLRenderer(Protocol):
     def __call__(
         self, query: Query, req: ImplicitDict, resp: ImplicitDict
-    ) -> list[kml.Element]:  # pyright: ignore[reportInvalidTypeForm, reportReturnType]
+    ) -> list[kml.Element]:  # ty: ignore[invalid-type-form]
         """Function that renders the provided query information into KML elements.
 
         Args:
@@ -161,7 +161,7 @@ def make_scenario_kml(scenario: TestedScenario) -> str:
                         )
                         continue
                 try:
-                    query_folder.extend(render_info.renderer(**kwargs))  # pyright: ignore[reportArgumentType]
+                    query_folder.extend(render_info.renderer(**kwargs))  # ty: ignore[invalid-argument-type]
                 except (TypeError, KeyError, ValueError) as e:
                     msg = f"Error rendering {render_info.renderer.__name__}"
                     query_folder.append(
@@ -182,7 +182,7 @@ def make_scenario_kml(scenario: TestedScenario) -> str:
     return etree.tostring(format_xml_with_cdata(doc), pretty_print=True).decode("utf-8")
 
 
-@query_kml_renderer(QueryType.F3548v21DSSQueryOperationalIntentReferences)  # pyright: ignore[reportArgumentType]
+@query_kml_renderer(QueryType.F3548v21DSSQueryOperationalIntentReferences)
 def render_query_op_intent_references(
     req: QueryOperationalIntentReferenceParameters,
     resp: QueryOperationalIntentReferenceResponse,
@@ -190,25 +190,25 @@ def render_query_op_intent_references(
     return [op_intent_refs_query(req, resp)]
 
 
-@query_kml_renderer(QueryType.F3548v21USSGetOperationalIntentDetails)  # pyright: ignore[reportArgumentType]
+@query_kml_renderer(QueryType.F3548v21USSGetOperationalIntentDetails)
 def render_get_op_intent_details(resp: GetOperationalIntentDetailsResponse):
     return [full_op_intent(resp.operational_intent)]
 
 
-@query_kml_renderer(QueryType.InterUSSFlightPlanningV1UpsertFlightPlan)  # pyright: ignore[reportArgumentType]
+@query_kml_renderer(QueryType.InterUSSFlightPlanningV1UpsertFlightPlan)
 def render_flight_planning_upsert_flight_plan(
     req: UpsertFlightPlanRequest, resp: UpsertFlightPlanResponse
 ):
     return [upsert_flight_plan(req, resp)]
 
 
-@query_kml_renderer(QueryType.InterussRIDAutomatedTestingV1CreateTest)  # pyright: ignore[reportArgumentType]
+@query_kml_renderer(QueryType.InterussRIDAutomatedTestingV1CreateTest)
 def render_rid_injection_create_test(
     req: rid_injection.CreateTestParameters, resp: rid_injection.ChangeTestResponse
 ):
     return create_test(req, resp)
 
 
-@query_kml_renderer(QueryType.F3411v22aUSSSearchFlights)  # pyright: ignore[reportArgumentType]
+@query_kml_renderer(QueryType.F3411v22aUSSSearchFlights)
 def render_f3411_22a_search_flights(query: Query, resp: f3411v22a.GetFlightsResponse):
     return get_flights_v22a(query.request.url, resp)

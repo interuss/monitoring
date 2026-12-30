@@ -74,7 +74,7 @@ def generate_feature_check_table(
         ext_codes=resources,
         ext_vars=ext_vars,
         import_callback=jsonnet_import_callback,
-        native_callbacks=native_callbacks,  # pyright: ignore [reportArgumentType]
+        native_callbacks=native_callbacks,
     )
 
     # Parse output into FeatureCheckTable

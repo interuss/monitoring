@@ -10,7 +10,7 @@ REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS_GIT = os.path.join(REPO_ROOT, "scripts", "git")
 
 sys.path.insert(0, SCRIPTS_GIT)
-from write_version_file import (  # noqa: E402  # pyright: ignore[reportMissingImports]
+from write_version_file import (  # noqa: E402  # ty: ignore[import-not-found]
     write_version_file,
 )
 

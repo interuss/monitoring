@@ -10,7 +10,8 @@ endif
 format: image-dev
 	docker run --rm -u ${USER_GROUP} -v "$(CURDIR):/app" -w /app interuss/monitoring-dev uv run ruff format
 	docker run --rm -u ${USER_GROUP} -v "$(CURDIR):/app" -w /app interuss/monitoring-dev uv run ruff check --fix
-	docker run --rm -u ${USER_GROUP} -v "$(CURDIR):/app" -w /app interuss/monitoring-dev uv run basedpyright
+	docker run --rm -u ${USER_GROUP} -v "$(CURDIR):/app" -w /app interuss/monitoring-dev uv run ty check
+	docker run --rm -u ${USER_GROUP} -v "$(CURDIR):/app" -w /app interuss/monitoring-dev uv run ty check --update-baseline
 	cd monitoring && make format
 	cd schemas && make format
 
@@ -29,10 +30,11 @@ python-lint: image-dev
 
 	docker run --rm -u ${USER_GROUP} -v "$(CURDIR):/app" -w /app interuss/monitoring-dev uv run ruff format --check || (echo "Linter didn't succeed. You can use the following command to fix python linter issues: make format" && exit 1)
 	docker run --rm -u ${USER_GROUP} -v "$(CURDIR):/app" -w /app interuss/monitoring-dev uv run ruff check || (echo "Linter didn't succeed. You can use the following command to fix python linter issues: make format" && exit 1)
-	shasum -b -a 256 .basedpyright/baseline.json > /tmp/baseline-before.hash
-	docker run --rm -u ${USER_GROUP} -v "$(CURDIR):/app" -w /app interuss/monitoring-dev uv run basedpyright || (echo "Typing check didn't succeed. Please fix issue and run make format to validate changes." && exit 1)
-	shasum -b -a 256 .basedpyright/baseline.json > /tmp/baseline-after.hash
-	diff /tmp/baseline-before.hash /tmp/baseline-after.hash || (echo "Basedpyright baseline changed, probably dues to issues that have been cleanup. Use the following command to update baseline: make format" && exit 1)
+	shasum -b -a 256 ty-baseline.json > /tmp/baseline-before.hash
+	docker run --rm -u ${USER_GROUP} -v "$(CURDIR):/app" -w /app interuss/monitoring-dev uv run ty check || (echo "Typing check didn't succeed. Please fix issue and run make format to validate changes." && exit 1)
+	docker run --rm -u ${USER_GROUP} -v "$(CURDIR):/app" -w /app interuss/monitoring-dev uv run ty check --update-baseline
+	shasum -b -a 256 ty-baseline.json > /tmp/baseline-after.hash
+	diff /tmp/baseline-before.hash /tmp/baseline-after.hash || (echo "ty baseline changed, probably dues to issues that have been cleanup. Use the following command to update baseline: make format" && exit 1)
 
 .PHONY: validate-uss-qualifier-docs
 validate-uss-qualifier-docs:

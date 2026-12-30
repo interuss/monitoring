@@ -149,7 +149,7 @@ def test_s2_callbacks():
     }
     """
     result = json.loads(
-        _jsonnet.evaluate_snippet("test", snippet, native_callbacks=s2_callbacks)  # pyright: ignore [reportArgumentType]
+        _jsonnet.evaluate_snippet("test", snippet, native_callbacks=s2_callbacks)
     )
     assert result["cell"] == cell_of(34, -118, 13).to_token()
     assert result["cell_east"] == offset_cell(cell_of(34, -118, 13), 1, 0).to_token()
