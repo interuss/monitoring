@@ -14,9 +14,18 @@ class QueryDirection(StrEnum):
     """The system reporting the interaction initiated the query to a remote server."""
 
 
+class AuthenticatedRIDClient(ImplicitDict):
+    """Identity verified by the receiving mock RID service provider."""
+
+    issuer: str
+    subject: str
+
+
 class Interaction(ImplicitDict):
     query: Query
     direction: QueryDirection
+    authenticated_rid_client: AuthenticatedRIDClient | None = None
+    """Only reported for incoming RID requests with a verified, expiring bearer token."""
 
     def interaction_time(self) -> datetime:
         """

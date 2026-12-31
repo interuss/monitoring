@@ -9,6 +9,7 @@ from monitoring.mock_uss.interaction_logging.config import KEY_INTERACTIONS_LOG_
 from monitoring.mock_uss.logging import get_query_type
 from monitoring.monitorlib.clients import QueryHook, query_hooks
 from monitoring.monitorlib.clients.mock_uss.interactions import (
+    AuthenticatedRIDClient,
     Interaction,
     QueryDirection,
 )
@@ -27,9 +28,30 @@ def log_interaction(direction: QueryDirection, query: Query) -> None:
         direction: Whether this interaction was initiated or handled by this system.
         query: Full description of the interaction to log.
     """
+    interaction = Interaction(query=query, direction=direction)
+    if direction == QueryDirection.Incoming and query.query_type in (
+        QueryType.F3411v22aUSSSearchFlights,
+        QueryType.F3411v22aUSSGetFlightDetails,
+    ):
+        # Only the authenticated principal supplied by requires_scope is evidence.
+        # Do not persist the credential, even for unsuccessful requests.
+        headers = query.request.headers or {}
+        credential = headers.pop("Authorization", "")
+        principal = getattr(flask.request, "jwt", None)
+        if (
+            principal
+            and principal.has_expiration
+            and principal.issuer
+            and principal.subject
+            and credential.startswith("Bearer ")
+            and len(credential.split()) == 2
+        ):
+            interaction.authenticated_rid_client = AuthenticatedRIDClient(
+                issuer=principal.issuer, subject=principal.subject
+            )
     log_file(
         code=f"{direction.value}_{query.request.method}",
-        content=Interaction(query=query, direction=direction),
+        content=interaction,
     )
 
 
@@ -87,6 +109,7 @@ def interaction_log_after_request(response):
         QueryType.F3548v21USSNotifyConstraintDetailsChanged,
         QueryType.F3548v21USSNotifyOperationalIntentDetailsChanged,
         QueryType.F3411v22aUSSSearchFlights,
+        QueryType.F3411v22aUSSGetFlightDetails,
         QueryType.F3411v22aUSSPostIdentificationServiceArea,
         QueryType.F3411v19USSSearchFlights,
         QueryType.F3411v19USSPostIdentificationServiceArea,
