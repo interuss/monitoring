@@ -24,6 +24,10 @@ The test steps for this test scenario are generated dynamically according to the
 
 If the geospatial query to the USS did not succeed or did not return a valid response, this check will fail.
 
+For the Geospatial Map v1 test interface, the response to `POST /map/queries` must have HTTP status 200 and be a JSON object (`GeospatialMapQueryReply`) containing a `results` array.  This scenario sends one check per query and expects exactly one result.  For example, a successful response indicating matching features is `{"results": [{"features_selection_outcome": "Present"}]}`.
+
+Returning a top-level array (rather than an object containing `results`) causes a response parsing failure.  The values of `features_selection_outcome` are case-sensitive: `Present`, `Absent`, `UnsupportedFilter`, or `Error`; for example, `PRESENT` is not valid.  A parseable response may still fail the subsequent feature outcome check if it does not match the expectation of the Feature Check row.
+
 #### ⚠️ Blocking geospatial features present check
 
 When the test designer specifies that a particular Feature Check has an expected result of "Block", that means querying a USS for geospatial features that would result in blocking a flight with the other specified characteristics should find matching geospatial features.  Upon performing this query, if this test finds no such matching geospatial features, this check will fail.
