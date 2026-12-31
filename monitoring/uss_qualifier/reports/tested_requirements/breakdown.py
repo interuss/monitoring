@@ -20,6 +20,7 @@ from monitoring.uss_qualifier.reports.report import (
     FailedCheck,
     PassedCheck,
     SkippedActionReport,
+    SkippedCheck,
     TestCaseReport,
     TestRunReport,
     TestScenarioReport,
@@ -248,7 +249,11 @@ def _populate_breakdown_with_scenario_report(
         steps.append((None, scenario_report.cleanup))
 
     for case, step in steps:
-        for check in step.passed_checks + step.failed_checks:
+        for check in [
+            *step.passed_checks,
+            *step.failed_checks,
+            *(step.skipped_checks or []),
+        ]:
             if not any(pid in check.participants for pid in participant_ids):
                 continue
             for req_id in check.requirements:
@@ -265,7 +270,7 @@ def _populate_breakdown_with_scenario_report(
             if (
                 req_set is not None
                 and REQ_RUN_TO_COMPLETION in req_set
-                and "severity" in check
+                and isinstance(check, FailedCheck)
                 and check.severity == Severity.Critical
             ):
                 _add_check_to_breakdown_for_req(
@@ -355,7 +360,7 @@ def _add_check_to_breakdown_for_req(
     scenario_report: TestScenarioReport,
     case: TestCaseReport | None,
     step: TestStepReport,
-    check: PassedCheck | FailedCheck,
+    check: PassedCheck | FailedCheck | SkippedCheck,
     breakdown: TestedBreakdown,
     acceptable_findings: list[FullyQualifiedCheck],
 ):
@@ -412,8 +417,8 @@ def _add_check_to_breakdown_for_req(
             tested_check.findings += 1
         else:
             tested_check.failures += 1
-    else:
-        raise ValueError("Check is neither PassedCheck nor FailedCheck")
+    elif isinstance(check, SkippedCheck):
+        tested_check.skips += 1
 
 
 def _populate_breakdown_with_action_declaration(

@@ -29,6 +29,7 @@ from monitoring.uss_qualifier.reports.report import (
     Note,
     ParticipantID,
     PassedCheck,
+    SkippedCheck,
     TestCaseReport,
     TestScenarioReport,
     TestStepReport,
@@ -208,6 +209,18 @@ class PendingCheck:
 
     def skip(self) -> None:
         self._outcome_recorded = True
+        skipped_checks = self._step_report.skipped_checks
+        if skipped_checks is None:
+            skipped_checks = []
+            self._step_report.skipped_checks = skipped_checks
+        skipped_checks.append(
+            SkippedCheck(
+                name=self._documentation.name,
+                timestamp=StringBasedDateTime(arrow.utcnow()),
+                participants=self._participants,
+                requirements=self._documentation.applicable_requirements,
+            )
+        )
 
     def describe(self) -> str:
         doc = self._documentation
@@ -445,7 +458,7 @@ class GenericTestScenario(ABC):
         if isinstance(expected_phase, ScenarioPhase):
             expected_phase = {expected_phase}
         if self._phase not in expected_phase:
-            caller = inspect.stack()[1].function
+            caller = inspection.calling_function_name(1)
             acceptable_phases = ", ".join(expected_phase)
             raise RuntimeError(
                 f"Test scenario `{self.me()}` was {self._phase} when {caller} was called (expected {acceptable_phases})"
@@ -577,7 +590,9 @@ class GenericTestScenario(ABC):
             participant == "UNKNOWN" or query_type == "UNKNOWN"
         ) and query_type not in SQUELCH_WARN_ON_QUERY_TYPE:
             location = (
-                traceback.format_list([traceback.extract_stack()[-2]])[0]
+                traceback.format_list(
+                    traceback.extract_stack(inspection.calling_frame(1), limit=1)
+                )[0]
                 .split("\n")[0]
                 .strip()
             )

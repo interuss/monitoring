@@ -25,6 +25,7 @@ class TestedCheck(ImplicitDict):
     passes: int = 0
     findings: int = 0
     failures: int = 0
+    skips: int = 0
 
     @property
     def result(self) -> str:
@@ -36,13 +37,15 @@ class TestedCheck(ImplicitDict):
             return "Pass"
         if self.findings > 0 and self.passes > 0:
             return "Pass (with findings)"
-        return "Not tested"
+        return "Skipped" if self.skips else "Not tested"
 
     @property
     def check_classname(self) -> str:
         if self.failures > 0:
             return ACCEPTED_FINDINGS_CLASS if self.is_finding_acceptable else FAIL_CLASS
         if self.passes + self.failures == 0:
+            if self.skips and self.findings == 0:
+                return NOT_TESTED_CLASS
             if self.has_todo:
                 return HAS_TODO_CLASS
             else:
