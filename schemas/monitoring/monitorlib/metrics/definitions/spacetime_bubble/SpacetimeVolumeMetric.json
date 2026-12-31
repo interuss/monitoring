@@ -1,0 +1,18 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/monitorlib/metrics/definitions/spacetime_bubble/SpacetimeVolumeMetric.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Estimate the aggregated size of the op intent volumes for applicable flights.\n\nThe total spacetime occupied by op intent volumes is the spacetime occupied by each operational intent, summed over\nall relevant operational intents.  The spacetime occupied by a particular operational intent is aggregated according\nto temporal_aggregation.  That is, if the same operational intent is size X at time t1, size Y at time t2, and size\nZ at time t3, temporal_aggregation combines that information into an aggregate amount of spacetime occupied.\n\nmonitoring.monitorlib.metrics.definitions.spacetime_bubble.SpacetimeVolumeMetric, as defined in monitoring/monitorlib/metrics/definitions/spacetime_bubble.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "temporal_aggregation": {
+      "$ref": "SpacetimeBubbleTemporalAggregation.json"
+    }
+  },
+  "required": [
+    "temporal_aggregation"
+  ],
+  "type": "object"
+}

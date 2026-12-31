@@ -1,0 +1,26 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/monitorlib/metrics/definitions/flight_events/FractionOfVolume.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "monitoring.monitorlib.metrics.definitions.flight_events.FractionOfVolume, as defined in monitoring/monitorlib/metrics/definitions/flight_events.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "exclusive": {
+      "description": "If false or omitted, consider the full time range of the relevant volume.\nIf true, consider only the time range of the relevant volume not overlapping in time with any other volumes.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "fraction": {
+      "description": "The fraction between the start and end of the relevant portion of the relevant volume at which to determine an event to have occurred.",
+      "type": "number"
+    }
+  },
+  "required": [
+    "fraction"
+  ],
+  "type": "object"
+}

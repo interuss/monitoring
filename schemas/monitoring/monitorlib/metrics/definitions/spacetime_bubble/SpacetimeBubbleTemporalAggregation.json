@@ -1,0 +1,22 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/monitorlib/metrics/definitions/spacetime_bubble/SpacetimeBubbleTemporalAggregation.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "How to aggregate the multiple spacetime sizes of an operational intent due to version changes over time into a\nsingle spacetime size for that operational intent.\n\nmonitoring.monitorlib.metrics.definitions.spacetime_bubble.SpacetimeBubbleTemporalAggregation, as defined in monitoring/monitorlib/metrics/definitions/spacetime_bubble.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "by_fraction_of_entire_lifecycle": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "SpacetimeBubbleWeightingByFractionOfNotice.json"
+        }
+      ]
+    }
+  },
+  "type": "object"
+}

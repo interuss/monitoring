@@ -1,0 +1,24 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/analysis/metrics/reports/report/MetricReport.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "monitoring.analysis.metrics.reports.report.MetricReport, as defined in monitoring/analysis/metrics/reports/report.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "metric": {
+      "$ref": "../../../../monitorlib/metrics/definitions/metrics/ComputedMetric.json",
+      "description": "Result of computing the metric."
+    },
+    "name": {
+      "description": "Name of the metric computed.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "metric",
+    "name"
+  ],
+  "type": "object"
+}

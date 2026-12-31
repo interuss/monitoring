@@ -1,0 +1,29 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/analysis/metrics/configurations/configuration/FlightsSubsetsGenerator.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Generates a set of flights subsets based on the content of the data source.\n\nAvailable symbols for ASTExpressions in this object:\n * op_intent_ids: List of operational intent IDs in the source dataset.\n * op_intent_managers: List of operational intent managers (USSs) in the source dataset.\n\nAvailable symbols for ASTExpressions in this object other than applicability_elements_expr:\n * i: Index of current applicability element.\n * e: Current applicability element.\n\nmonitoring.analysis.metrics.configurations.configuration.FlightsSubsetsGenerator, as defined in monitoring/analysis/metrics/configurations/configuration.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "applicability_elements_expr": {
+      "description": "Expression that evaluates to a list of elements which will each map to a NamedFlightsSubset.",
+      "type": "string"
+    },
+    "applicability_expr_expr": {
+      "description": "Expression that evaluates to an expression string suitable for NamedFlightsSubset.applicability_expr.",
+      "type": "string"
+    },
+    "name_expr": {
+      "description": "Expression that evaluates to a string suitable for NamedFlightsSubset.name.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "applicability_elements_expr",
+    "applicability_expr_expr",
+    "name_expr"
+  ],
+  "type": "object"
+}

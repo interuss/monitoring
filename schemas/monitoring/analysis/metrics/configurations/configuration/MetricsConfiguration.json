@@ -1,0 +1,42 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/analysis/metrics/configurations/configuration/MetricsConfiguration.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Configuration describing which metrics should be computed for which subsets of flights.\n\nIf neither subsets nor subsets_generation is specified, the metrics will be computed for all flights included in the\ninput data.\n\nmonitoring.analysis.metrics.configurations.configuration.MetricsConfiguration, as defined in monitoring/analysis/metrics/configurations/configuration.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "metrics": {
+      "description": "List of metrics to compute for each applicable set of flights.",
+      "items": {
+        "$ref": "NamedMetric.json"
+      },
+      "type": "array"
+    },
+    "subsets": {
+      "description": "Each element defines a subset of flights for which the metrics should be computed.",
+      "items": {
+        "$ref": "NamedFlightsSubset.json"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "subsets_generation": {
+      "description": "Each element generates a set of flight subsets for which the metrics should be computed.",
+      "items": {
+        "$ref": "FlightsSubsetsGenerator.json"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "metrics"
+  ],
+  "type": "object"
+}

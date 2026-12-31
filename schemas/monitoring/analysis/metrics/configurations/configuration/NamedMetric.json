@@ -1,0 +1,24 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/analysis/metrics/configurations/configuration/NamedMetric.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "monitoring.analysis.metrics.configurations.configuration.NamedMetric, as defined in monitoring/analysis/metrics/configurations/configuration.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "definition": {
+      "$ref": "../../../../monitorlib/metrics/definitions/metrics/MetricDefinition.json",
+      "description": "Definition of this metric."
+    },
+    "name": {
+      "description": "Name of this metric.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "definition",
+    "name"
+  ],
+  "type": "object"
+}
