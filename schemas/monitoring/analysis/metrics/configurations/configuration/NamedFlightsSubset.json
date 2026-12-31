@@ -1,0 +1,24 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/analysis/metrics/configurations/configuration/NamedFlightsSubset.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "monitoring.analysis.metrics.configurations.configuration.NamedFlightsSubset, as defined in monitoring/analysis/metrics/configurations/configuration.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "applicability_expr": {
+      "description": "Expression determining whether a flight belongs to this subset of flights.",
+      "type": "string"
+    },
+    "name": {
+      "description": "Name of this subset of flights.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "applicability_expr",
+    "name"
+  ],
+  "type": "object"
+}

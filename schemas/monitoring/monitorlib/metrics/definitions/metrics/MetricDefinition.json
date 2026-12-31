@@ -1,0 +1,42 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/monitorlib/metrics/definitions/metrics/MetricDefinition.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Exactly one of the metrics below must be specified.\n\nmonitoring.monitorlib.metrics.definitions.metrics.MetricDefinition, as defined in monitoring/monitorlib/metrics/definitions/metrics.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "flight_duration": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../flight_events/FlightDurationMetric.json"
+        }
+      ]
+    },
+    "spacetime_bubble": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../spacetime_bubble/SpacetimeBubbleMetric.json"
+        }
+      ]
+    },
+    "spacetime_volume": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../spacetime_bubble/SpacetimeVolumeMetric.json"
+        }
+      ]
+    }
+  },
+  "type": "object"
+}

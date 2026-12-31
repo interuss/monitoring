@@ -1,0 +1,40 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/monitorlib/metrics/definitions/metrics/ComputedMetric.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Result of computing a metric for a particular set of flights.\n\nmonitoring.monitorlib.metrics.definitions.metrics.ComputedMetric, as defined in monitoring/monitorlib/metrics/definitions/metrics.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "error": {
+      "description": "Reason the metric could not be computed.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "units": {
+      "description": "Units of the computed metric.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "value_numeric": {
+      "description": "Numeric value of the computed metric.",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "value_string": {
+      "description": "String value of the computed metric.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "type": "object"
+}

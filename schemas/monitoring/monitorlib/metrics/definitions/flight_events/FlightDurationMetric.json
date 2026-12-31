@@ -1,0 +1,22 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/monitorlib/metrics/definitions/flight_events/FlightDurationMetric.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Estimate the flight duration, from takeoff to landing.\n\nmonitoring.monitorlib.metrics.definitions.flight_events.FlightDurationMetric, as defined in monitoring/monitorlib/metrics/definitions/flight_events.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "landing_determination": {
+      "$ref": "LandingDetermination.json"
+    },
+    "takeoff_determination": {
+      "$ref": "TakeoffDetermination.json"
+    }
+  },
+  "required": [
+    "landing_determination",
+    "takeoff_determination"
+  ],
+  "type": "object"
+}

@@ -1,0 +1,47 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/analysis/metrics/reports/report/FlightMetricsReport.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "monitoring.analysis.metrics.reports.report.FlightMetricsReport, as defined in monitoring/analysis/metrics/reports/report.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "baseline_signature": {
+      "description": "Signature of the metrics computation invocation including codebase version and configuration.\n\nThis field can be used to identify that a particular expected metrics baseline was run.",
+      "type": "string"
+    },
+    "codebase_version": {
+      "description": "Version of codebase used to run flight_metrics",
+      "type": "string"
+    },
+    "commit_hash": {
+      "description": "Full commit hash of codebase used to run flight_metrics",
+      "type": "string"
+    },
+    "configuration": {
+      "$ref": "../../configurations/configuration/MetricsConfiguration.json",
+      "description": "Configuration for how to compute the metrics."
+    },
+    "input_signatures": {
+      "description": "Signatures of all provided inputs.",
+      "items": {
+        "$ref": "InputSignature.json"
+      },
+      "type": "array"
+    },
+    "results": {
+      "$ref": "MetricsResults.json",
+      "description": "Results of computing the configured metrics on the configured subsets."
+    }
+  },
+  "required": [
+    "baseline_signature",
+    "codebase_version",
+    "commit_hash",
+    "configuration",
+    "input_signatures",
+    "results"
+  ],
+  "type": "object"
+}

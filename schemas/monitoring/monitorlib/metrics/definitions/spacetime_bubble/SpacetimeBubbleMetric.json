@@ -1,0 +1,26 @@
+{
+  "$id": "https://github.com/interuss/monitoring/blob/main/schemas/monitoring/monitorlib/metrics/definitions/spacetime_bubble/SpacetimeBubbleMetric.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Estimate the average size of the spacetime bubble of op intent volumes surrounding an aircraft during flight by\ndividing the total spacetime occupied by op intent volumes by the total flight time of aircraft associated with\nthose volumes.\n\nThe total flight time is the sum of each determined takeoff-landing span across all relevant operational intents.\nA given operational intent has a maximum of one takeoff-landing span, though may not have any flight time if no such\nspan can be determined.\n\nThe total spacetime occupied by op intent volumes is the spacetime occupied by each operational intent, summed over\nall relevant operational intents.  The spacetime occupied by a particular operational intent is aggregated according\nto temporal_aggregation.  That is, if the same operational intent is size X at time t1, size Y at time t2, and size\nZ at time t3, temporal_aggregation combines that information into an aggregate amount of spacetime occupied.\n\nmonitoring.monitorlib.metrics.definitions.spacetime_bubble.SpacetimeBubbleMetric, as defined in monitoring/monitorlib/metrics/definitions/spacetime_bubble.py",
+  "properties": {
+    "$ref": {
+      "description": "Path to content that replaces the $ref",
+      "type": "string"
+    },
+    "landing_determination": {
+      "$ref": "../flight_events/LandingDetermination.json"
+    },
+    "takeoff_determination": {
+      "$ref": "../flight_events/TakeoffDetermination.json"
+    },
+    "temporal_aggregation": {
+      "$ref": "SpacetimeBubbleTemporalAggregation.json"
+    }
+  },
+  "required": [
+    "landing_determination",
+    "takeoff_determination",
+    "temporal_aggregation"
+  ],
+  "type": "object"
+}

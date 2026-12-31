@@ -15,6 +15,10 @@ from loguru import logger
 import monitoring
 import monitoring.uss_qualifier.action_generators
 import monitoring.uss_qualifier.resources
+from monitoring.analysis.metrics.configurations.configuration import (
+    MetricsConfiguration,
+)
+from monitoring.analysis.metrics.reports.report import FlightMetricsReport
 from monitoring.benchmarker.configurations.configuration import BenchmarkConfiguration
 from monitoring.benchmarker.reports.report import BenchmarkRunReport
 from monitoring.monitorlib.inspection import fullname, import_submodules
@@ -193,6 +197,8 @@ def main() -> int:
     _make_type_schemas(USSQualifierConfiguration, schema_vars_resolver, schemas)
     _make_type_schemas(BenchmarkRunReport, schema_vars_resolver, schemas)
     _make_type_schemas(BenchmarkConfiguration, schema_vars_resolver, schemas)
+    _make_type_schemas(MetricsConfiguration, schema_vars_resolver, schemas)
+    _make_type_schemas(FlightMetricsReport, schema_vars_resolver, schemas)
 
     repo = {}
     import_submodules(monitoring.uss_qualifier.resources)
