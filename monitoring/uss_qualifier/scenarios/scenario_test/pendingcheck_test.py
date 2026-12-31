@@ -1,6 +1,10 @@
+import json
+
 import arrow
+from implicitdict import ImplicitDict
 
 from monitoring.uss_qualifier.common_data_definitions import Severity
+from monitoring.uss_qualifier.reports.report import TestStepReport as _TestStepReport
 from monitoring.uss_qualifier.scenarios.scenario import (
     ScenarioCannotContinueError,
     ScenarioPhase,
@@ -31,19 +35,30 @@ def test_no_result_mean_passed():
     assert not report.failed_checks
 
 
+# This test is AI-generated and has not been closely inspected by a human.
 def test_skip():
-    """Test the PendingCheck's skip function, ensuring nothing is recorded"""
+    """An explicit skip is reported without counting as a pass or failure."""
 
-    pc, report = build_testable_pending_check()
+    skipped, report = build_testable_pending_check()
+    _, not_executed_report = build_testable_pending_check()
 
-    assert not report.passed_checks
-    assert not report.failed_checks
-
-    with pc:
-        pc.skip()
+    with skipped:
+        skipped.skip()
 
     assert not report.passed_checks
     assert not report.failed_checks
+    assert not not_executed_report.get("skipped_checks")
+    loaded = ImplicitDict.parse(json.loads(json.dumps(report)), _TestStepReport)
+    assert loaded.skipped_checks
+    [result] = loaded.skipped_checks
+    assert result.name == "test-doc-name"
+    assert result.participants == ["test-participant"]
+    assert result.requirements == ["test.req"]
+
+    old_report = ImplicitDict.parse(
+        json.loads(json.dumps(not_executed_report)), _TestStepReport
+    )
+    assert old_report.skipped_checks is None
 
 
 def test_report_passed():
