@@ -1,4 +1,3 @@
-import inspect
 import os
 import re
 from collections.abc import Callable
@@ -14,6 +13,7 @@ from loguru import logger  # noqa E402
 from werkzeug.middleware.proxy_fix import ProxyFix  # noqa E402
 
 from monitoring.mock_uss.server import MockUSS  # noqa E402
+from monitoring.monitorlib.inspection import calling_frame  # noqa E402
 
 SERVICE_GEOAWARENESS = "geoawareness"
 SERVICE_RIDSP = "ridsp"
@@ -57,9 +57,9 @@ def import_environment_variable(
     elif default is not None:
         str_value = default
     elif required:
-        stack = inspect.stack()
+        caller = calling_frame(1)
         raise ValueError(
-            f"System cannot proceed because required environment variable '{var_name}' was not found.  Required from {stack[1].filename}:{stack[1].lineno}"
+            f"System cannot proceed because required environment variable '{var_name}' was not found.  Required from {caller.f_code.co_filename}:{caller.f_lineno}"
         )
     else:
         str_value = None
@@ -70,9 +70,9 @@ def import_environment_variable(
 
 def require_config_value(config_key: str) -> None:
     if config_key not in webapp.config:
-        stack = inspect.stack()
+        caller = calling_frame(1)
         raise ValueError(
-            f"System cannot proceed because required configuration key '{config_key}' was not found.  Required from {stack[1].filename}:{stack[1].lineno}"
+            f"System cannot proceed because required configuration key '{config_key}' was not found.  Required from {caller.f_code.co_filename}:{caller.f_lineno}"
         )
 
 

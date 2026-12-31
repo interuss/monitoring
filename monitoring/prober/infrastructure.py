@@ -20,7 +20,7 @@ def depends_on(*args):
 
     def decorator_default_scope(func):
         prerequisites = args
-        test_module = inspect.getmodule(inspect.stack()[1][0])
+        test_module = inspect.getmodule(func)
 
         @functools.wraps(func)
         def wrapper_default_scope(*args, **kwargs):
