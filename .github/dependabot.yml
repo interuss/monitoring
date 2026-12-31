@@ -3,6 +3,8 @@ version: 2
 updates:
   - package-ecosystem: "uv"
     directory: "/"
+    allow:
+      - dependency-type: "all"
     cooldown:
       default-days: 7
     schedule:
@@ -10,6 +12,8 @@ updates:
 
   - package-ecosystem: "uv"
     directory: "/test/repo_hygiene/"
+    allow:
+      - dependency-type: "all"
     cooldown:
       default-days: 7
     schedule:

@@ -28,6 +28,7 @@ from monitoring.benchmarker.engine.loads.user_search.search import (
     determine_next_user_count,
 )
 from monitoring.benchmarker.engine.operations import ExecutedOperation, record_operation
+from monitoring.benchmarker.engine.saturation import SaturationDetector
 from monitoring.benchmarker.reports.report import (
     BenchmarkScenarioStepReport,
     CleanupReport,
@@ -50,6 +51,7 @@ async def run_user_search_load(
     random = Random(search.random_seed) if search.random_seed else Random()
 
     active_users: list[ActiveUser] = []
+    saturation_detector = SaturationDetector()
     load_stop_event = asyncio.Event()
 
     operations: list[ExecutedOperation] = []
@@ -89,6 +91,7 @@ async def run_user_search_load(
                 executor=executor,
                 coordinator=coordinator,
                 record_op=wrapped_record_op,
+                saturation_detector=saturation_detector,
                 random=random,
             )
             progress.update_status_time()
@@ -102,10 +105,22 @@ async def run_user_search_load(
                 active_users=active_users,
                 operations=operations,
                 load_stop_event=load_stop_event,
+                saturation_detector=saturation_detector,
             )
             steps.append(step_report)
 
             if load_stop_event.is_set():
+                break
+
+            if (
+                step_report.termination_reason
+                == StepTerminationReason.BenchmarkerSaturated
+            ):
+                logger.warning(
+                    f"Step {progress.step_index} (load_factor={current_load_factor}) saturated the benchmarker; stopping user search since higher loads would measure the benchmarker rather than the system under test"
+                )
+                progress.update_status_time()
+                load_stop_event.set()
                 break
 
             # Recover from an unstable step by gracefully stopping and cleaning up all its users before proceeding

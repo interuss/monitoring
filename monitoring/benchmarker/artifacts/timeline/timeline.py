@@ -148,6 +148,8 @@ def compute_scenario_timeline_data(
             term_symbol = "👎"
         elif term_reason == StepTerminationReason.Unstable:
             term_symbol = "🛑"
+        elif term_reason == StepTerminationReason.BenchmarkerSaturated:
+            term_symbol = "🔥"
         else:
             term_symbol = "✔" if "complete" in term_reason.lower() else "❓"
 

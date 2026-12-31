@@ -19,6 +19,7 @@ from monitoring.benchmarker.configurations.users import (
 )
 from monitoring.benchmarker.engine.coordination import Coordinator
 from monitoring.benchmarker.engine.operations import ExecutedOperation
+from monitoring.benchmarker.engine.saturation import SaturationDetector
 from monitoring.benchmarker.engine.users.framework import Action, VirtualUser
 from monitoring.monitorlib.fetch.rid import Subscription
 from monitoring.monitorlib.geo import EARTH_RADIUS_M
@@ -64,10 +65,16 @@ class NetRIDDisplayProviderUser(VirtualUser):
         executor: ThreadPoolExecutor,
         coordinator: Coordinator,
         record_operation: Callable[[ExecutedOperation], None],
+        saturation_detector: SaturationDetector,
         random: Random,
     ):
         super().__init__(
-            user_id, user_spec.name, executor, coordinator, record_operation
+            user_id,
+            user_spec.name,
+            executor,
+            coordinator,
+            record_operation,
+            saturation_detector,
         )
         if not user_spec.netrid_dp:
             raise ValueError(

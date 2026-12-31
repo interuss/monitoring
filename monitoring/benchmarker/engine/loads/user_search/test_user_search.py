@@ -341,9 +341,23 @@ def test_any_of_raises_not_implemented():
 
 class _DummyVirtualUser(VirtualUser):
     def __init__(
-        self, user_id, user_type_name, executor, coordinator, record_op, state
+        self,
+        user_id,
+        user_type_name,
+        executor,
+        coordinator,
+        record_op,
+        saturation_detector,
+        state,
     ):
-        super().__init__(user_id, user_type_name, executor, coordinator, record_op)
+        super().__init__(
+            user_id,
+            user_type_name,
+            executor,
+            coordinator,
+            record_op,
+            saturation_detector,
+        )
         self.state = state
         self.cleanup_count = 0
         self.stopped = False
@@ -406,7 +420,14 @@ def test_run_user_search_load_recovers_from_unstable_step():
     state = {"active_count": 0, "created_users": [], "cleaned_before_step_2": False}
 
     def fake_create_vu(
-        user_id, user_spec, resource_pool, executor, coordinator, record_op, rand
+        user_id,
+        user_spec,
+        resource_pool,
+        executor,
+        coordinator,
+        record_op,
+        saturation_detector,
+        rand,
     ):
         # When spawning the first user of step 2 (after unstable step 1 with 4 users),
         # all 4 users from steps 0 and 1 must already have been stopped and cleaned up.
@@ -415,7 +436,13 @@ def test_run_user_search_load_recovers_from_unstable_step():
                 u.stopped and u.cleanup_count == 1 for u in state["created_users"]
             )
         vu = _DummyVirtualUser(
-            user_id, user_spec.name, executor, coordinator, record_op, state
+            user_id,
+            user_spec.name,
+            executor,
+            coordinator,
+            record_op,
+            saturation_detector,
+            state,
         )
         state["created_users"].append(vu)
         state["active_count"] = sum(1 for u in state["created_users"] if not u.stopped)

@@ -23,7 +23,7 @@ For this step, all successful display data queries made during the execution of 
 
 #### ⚠️ Performance of /display_data/<flight_id> requests check
 
-**[astm.f3411.v19.NET0460](../../../../requirements/astm/f3411/v19.md) Checks that the DP response times for the
+**[astm.f3411.v19.NET0460](../../../../requirements/astm/f3411/v19.md)** Checks that the DP response times for the
 Display Application's flight details requests have a p95 and p99 that are respectively below
 `NetDpDetailsResponse95thPercentileSeconds` (2 seconds) and `NetDpDetailsResponse99thPercentileSeconds` (6 seconds).
 

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - Tracer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='simple.min.css') }}">
+</head>
+<body>
+<header>
+  <h1>Tracer</h1>
+</header>
+<main>
+  {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+      <p class="notice">{{ message }}</p>
+    {% endfor %}
+  {% endwith %}
+  <form action="{{ url_for('ui_login_usernamepassword') }}" method="post">
+    <fieldset>
+      <legend>Log in</legend>
+      <label for="username">User name</label>
+      <input type="text" id="username" name="username" size="40">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" size="40">
+      <div>
+        <input type="submit" value="Log in">
+      </div>
+    </fieldset>
+  </form>
+</main>
+</body>
+</html>
