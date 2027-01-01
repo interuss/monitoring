@@ -186,7 +186,7 @@ class Circle(ImplicitDict):
     ) -> Circle:
         return Circle(
             center=LatLngPoint(lat=lat_degrees, lng=lng_degrees),
-            radius=Radius(value=radius_meters, units="M"),
+            radius=Radius(value=radius_meters, units=DistanceUnits.M),
         )
 
     @staticmethod

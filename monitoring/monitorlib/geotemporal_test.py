@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from monitoring.monitorlib.geo import (
     Altitude,
@@ -136,3 +136,33 @@ class Volume4DCollectionIsEquivalentTest(unittest.TestCase):
         c1 = Volume4DCollection([self.v1, self.v2])
         c2 = Volume4DCollection([self.v1, self.v3])
         self.assertFalse(c1.is_equivalent(c2))
+
+
+# This test is AI-generated and has not been closely inspected by a human.
+def test_to_prisms_preserves_order_and_shared_projection():
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    middle = start + timedelta(minutes=1)
+    end = middle + timedelta(minutes=1)
+    origin = LatLngPoint(lat=0.0, lng=0.0)
+    earlier = Volume4D.from_values(
+        t0=start,
+        t1=middle,
+        alt0=100,
+        alt1=200,
+        circle=Circle.from_meters(origin.lat, origin.lng, 50),
+    )
+    east = origin.offset(east_meters=500, north_meters=0)
+    later = Volume4D.from_values(
+        t0=middle,
+        t1=end,
+        alt0=100,
+        alt1=200,
+        circle=Circle.from_meters(east.lat, east.lng, 50),
+    )
+
+    prisms = Volume4DCollection([later, earlier]).to_prisms(origin.as_s2sphere())
+
+    assert [prism.start for prism in prisms] == [middle, start]
+    assert prisms[0].covers(end, (500, 0, 200))
+    assert prisms[1].covers(start, (0, 0, 100))
+    assert not prisms[0].covers(middle, (0, 0, 150))

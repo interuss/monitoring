@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 import s2sphere as s2sphere
 from implicitdict import ImplicitDict, Optional, StringBasedTimeDelta
+from shapely import geometry
 from uas_standards.astm.f3548.v21 import api as f3548v21
 from uas_standards.interuss.automated_testing.flight_planning.v1 import api as fp_api
 from uas_standards.interuss.automated_testing.geospatial_map.v1 import (
@@ -23,6 +24,7 @@ from monitoring.monitorlib.geo import (
     Transformation,
     Volume3D,
 )
+from monitoring.monitorlib.prism import Prism
 from monitoring.monitorlib.temporal import (
     TestTime,
     TestTimeContext,
@@ -130,6 +132,42 @@ class Volume4D(ImplicitDict):
     volume: Volume3D
     time_start: Optional[Time] = None
     time_end: Optional[Time] = None
+
+    def to_prism(self, origin: s2sphere.LatLng) -> Prism:
+        """Project this bounded volume into local meters from the given origin.
+
+        Circular footprints are approximated by polygons. Altitudes must be
+        specified in WGS84 meters.
+        """
+        volume = self.volume
+        if volume.outline_circle:
+            circle = volume.outline_circle
+            center = geo.flatten(origin, circle.center.as_s2sphere())
+            footprint = geometry.Point(*center).buffer(
+                circle.radius.in_meters(), quad_segs=32
+            )
+        elif volume.outline_polygon:
+            footprint = geometry.Polygon(
+                [
+                    geo.flatten(origin, vertex.as_s2sphere())
+                    for vertex in volume.outline_polygon.vertices
+                ]
+            )
+        else:
+            raise ValueError("Volume has no horizontal outline")
+
+        lower = volume.altitude_lower_wgs84_m()
+        upper = volume.altitude_upper_wgs84_m()
+        if footprint.is_empty or not footprint.is_valid or lower > upper:
+            raise ValueError("Volume has invalid spatial bounds")
+        if not self.time_start or not self.time_end:
+            raise ValueError("Volume must be bounded in time")
+        start, end = self.time_start.datetime, self.time_end.datetime
+        if start >= end:
+            raise ValueError("Volume must have positive duration")
+        return Prism(
+            footprint=footprint, lower=lower, upper=upper, start=start, end=end
+        )
 
     def is_equivalent(
         self,
@@ -298,6 +336,10 @@ class Volume4D(ImplicitDict):
 
 
 class Volume4DCollection(list[Volume4D]):
+    def to_prisms(self, origin: s2sphere.LatLng) -> list[Prism]:
+        """Project all volumes relative to a shared origin in collection order."""
+        return [volume.to_prism(origin) for volume in self]
+
     def __add__(self, other):
         if isinstance(other, Volume4D):
             full_list = []
